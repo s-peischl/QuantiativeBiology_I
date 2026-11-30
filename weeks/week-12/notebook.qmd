@@ -34,44 +34,84 @@ Dafür bringen wir die Tabelle in eine Form, mit der **ggplot2** in wenigen Zeil
 | `SphCae` | *Sphingonotus caerulans* | Blauflügelige Sandschrecke |
 | `PlaAlb` | *Platycleis albopunctata* | Westliche Beissschrecke |
 
-**Die Abbildungen in Teil 4:** **x-Achse** Lebensraum, **y-Achse** Anzahl Heuschrecken pro Fläche und Besuch, **Farbe** die Art. Ab Schritt 4.4 bekommt jede Art ein eigenes Bild.
+**Die Abbildungen.** In Teil 4 eine kleine Übungstabelle: **x-Achse** Lebensraum oder Grasbedeckung, **y-Achse** Anzahl Heuschrecken. In Teil 5 die echten Daten: **x-Achse** Lebensraum, **y-Achse** Anzahl Heuschrecken pro Fläche und Besuch, **Farbe** die Art. Ab Schritt 5.4 bekommt jede Art ein eigenes Bild.
 
 ::: {.callout-important}
 ## Auftrag
 
-1. Die Rohdaten einlesen und anschauen: Was ist **eine Zeile**?
+1. Die Rohdaten **einlesen** und anschauen: Was ist **eine Zeile**?
 2. Die Tabelle **lang** machen: eine Zeile pro Fläche, Besuch und Art.
-3. Eine Abbildung **Schicht für Schicht** bauen.
-4. Ihre **eigene** Abbildung machen.
+3. Die **Grundidee** einer Abbildung an einer kleinen Tabelle ausprobieren.
+4. Eine Abbildung der echten Daten **Schicht für Schicht** bauen.
+5. Ihre **eigene** Abbildung machen.
 :::
 
 Andere Formate: [R Markdown](notebook.Rmd) · [nur R](notebook.R)
 
 # 0 · Vorbereitung
 
-Sind die Daten am richtigen Ort?
+## Wo sucht R nach Dateien?
 
-```{r}
-list.files("data")
+R sucht Dateien immer in **einem** Ordner: dem **Arbeitsverzeichnis** (*working directory*). Welcher das ist, sagt `getwd()`. Die Daten liegen im Ordner `data`, **neben** diesem Notebook:
+
+```text
+week-12/
+├── notebook.qmd   (oder notebook.Rmd / notebook.R)
+└── data/
+    └── rottensand_2024.csv
 ```
 
-Falls hier `character(0)` steht: In RStudio *Session → Set Working Directory → To Source File Location*.
+```{r}
+getwd()              # das Arbeitsverzeichnis
+list.files("data")   # welche Dateien liegen im Ordner data?
+```
 
-Heute brauchen wir die Pakete **ggplot2** (Abbildungen) und **tidyr** (Tabellen umformen). Falls der nächste Block einen Fehler gibt, einmal `install.packages("ggplot2")` und `install.packages("tidyr")` ausführen.
+Steht bei `list.files` nur `character(0)`, sucht R am falschen Ort. Dann in RStudio im Menü: **Session → Set Working Directory → To Source File Location**. Danach den Block noch einmal ausführen. Jetzt sollte `rottensand_2024.csv` erscheinen.
+
+## Die Pakete
+
+Ein **Paket** bringt neue Funktionen mit. Heute brauchen wir zwei:
+
+- **ggplot2** für Abbildungen,
+- **tidyr** zum Umformen von Tabellen.
+
+Installieren muss man ein Paket nur **einmal** pro Computer: entweder mit `install.packages("ggplot2")` und `install.packages("tidyr")` in der Konsole, oder in RStudio unter **Tools → Install Packages…**. Laden muss man es in **jeder** Sitzung mit `library`:
 
 ```{r}
 library(ggplot2)
 library(tidyr)
 ```
 
-# 1 · Die Rohdaten
+Gibt es hier den Fehler `there is no package called 'ggplot2'`, ist das Paket noch nicht installiert.
+
+# 1 · Die Rohdaten einlesen
+
+Es gibt zwei Wege, eine CSV-Datei einzulesen. Beide ergeben dieselbe Tabelle.
+
+**Weg A: mit Code.** `read.csv` liest die Datei und speichert sie unter einem Namen, hier `roh24`. Der Pfeil `<-` heisst «speichere unter».
+
+```{r}
+roh24 <- read.csv("data/rottensand_2024.csv")
+```
+
+**Weg B: mit dem Menü von RStudio.** Im Fenster **Environment** (oben rechts) auf **Import Dataset → From Text (base)…** klicken und die Datei `data/rottensand_2024.csv` wählen. Im Fenster, das aufgeht:
+
+- **Name:** `roh24`,
+- **Heading:** *Yes* (die erste Zeile enthält die Spaltennamen),
+- **Separator:** *Comma*,
+- dann **Import**.
+
+RStudio schreibt dabei eine Zeile Code in die Konsole, etwa `roh24 <- read.csv("…/data/rottensand_2024.csv")`. **Kopieren Sie diese Zeile ins Notebook.** Nur was im Code steht, kann man später wiederholen.
+
+## Die Tabelle anschauen
 
 **Wichtig:** Die Rohdaten werden **nie von Hand** geändert. Jede Änderung steht im Code.
 
 ```{r}
-roh24 <- read.csv("data/rottensand_2024.csv")
-dim(roh24)   # Zeilen, Spalten
+dim(roh24)    # Anzahl Zeilen und Spalten
 ```
+
+`View(roh24)` (oder ein Klick auf `roh24` im Fenster Environment) öffnet die Tabelle wie in Excel. Anschauen ja, ändern nein.
 
 540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche.
 
@@ -169,11 +209,81 @@ Die fertige Tabelle speichern wir für nächste Woche. Die Rohdaten bleiben unve
 write.csv(extralong24, "data/rottensand_clean_long_2024.csv", row.names = FALSE)
 ```
 
-# 4 · Eine Abbildung, Schicht für Schicht
+# 4 · Plotten: die Grundidee
 
-Eine ggplot-Abbildung besteht aus **Schichten**. Jede Schicht beantwortet eine Frage, und mit `+` kommt die nächste dazu. Jeder Block unten fügt **eine** Zeile hinzu.
+Bevor wir die grosse Tabelle plotten, probieren wir die Idee an einer **kleinen** Tabelle aus: sechs Flächen (Kursdaten, erfunden).
 
-## 4.1 · Daten: Was habe ich?
+```{r}
+mini <- data.frame(
+  Flaeche    = 1:6,
+  Lebensraum = c("Aue", "Aue", "Steppe", "Steppe", "Wald", "Wald"),
+  Gras       = c(10, 20, 60, 50, 30, 20),   # Grasbedeckung in %
+  Anzahl     = c(2, 4, 9, 7, 1, 0))         # gezählte Heuschrecken
+mini
+```
+
+**Drei Ideen, die für jede Abbildung gelten:**
+
+1. **Ein Punkt ist eine Zeile.** Jede Fläche wird ein Punkt.
+2. **Eine Achse ist eine Spalte.** Wir sagen, welche Spalte auf die x-Achse und welche auf die y-Achse kommt.
+3. **Die Art der Spalte entscheidet über die Abbildung.**
+
+| x-Achse | y-Achse | passende Abbildung |
+|---|---|---|
+| **Zahl** (z. B. `Gras`) | Zahl (`Anzahl`) | Punkte: Streudiagramm |
+| **Gruppe** (z. B. `Lebensraum`) | Zahl (`Anzahl`) | Punkte pro Gruppe, Boxplot, Balken |
+
+**Zahl gegen Zahl:**
+
+```{r}
+#| fig-height: 3.5
+#| fig-width: 6
+ggplot(mini, aes(x = Gras, y = Anzahl)) +
+  geom_point()
+```
+
+Lesen Sie den Code von links nach rechts: *Nimm die Tabelle `mini`, lege `Gras` auf die x-Achse und `Anzahl` auf die y-Achse, und zeichne Punkte.*
+
+**Gruppe gegen Zahl:** Nur die x-Achse ändert sich.
+
+```{r}
+#| fig-height: 3.5
+#| fig-width: 6
+ggplot(mini, aes(x = Lebensraum, y = Anzahl)) +
+  geom_point()
+```
+
+**Farbe ist auch eine Zuordnung:** Sie steht deshalb in `aes`, wie die Achsen.
+
+```{r}
+#| fig-height: 3.5
+#| fig-width: 6
+ggplot(mini, aes(x = Gras, y = Anzahl, colour = Lebensraum)) +
+  geom_point(size = 3)
+```
+
+`size = 3` steht **nicht** in `aes`: Alle Punkte sind gleich gross, die Grösse hängt von keiner Spalte ab.
+
+::: {.callout-tip}
+## F4 · Üben an der kleinen Tabelle
+Ändern Sie im letzten Block **eine** Sache und führen Sie ihn aus:
+
+1. `geom_point(size = 3)` durch `geom_col()` ersetzen und `x = Lebensraum` setzen. Was zeigen die Balken?
+2. `size = 3` in `size = 6` ändern.
+:::
+
+**Häufige Fehler:**
+
+- Das `+` gehört **ans Ende** der Zeile, nicht an den Anfang der nächsten.
+- Spaltennamen **ohne** Anführungszeichen: `x = Gras`, nicht `x = "Gras"`.
+- Gross- und Kleinschreibung zählt: `gras` gibt es nicht, nur `Gras`.
+- Steht `could not find function "ggplot"`: `library(ggplot2)` ausführen.
+
+# 5 · Die echten Daten, Schicht für Schicht
+
+Dieselbe Idee, jetzt mit der grossen Tabelle `extralong24`. Eine ggplot-Abbildung besteht aus **Schichten**. Jede Schicht beantwortet eine Frage, und mit `+` kommt die nächste dazu. Jeder Block unten fügt **eine** Zeile hinzu. Das Bild zu den Schichten steht in den Folien.
+
+## 5.1 · Daten: Was habe ich?
 
 ```{r}
 #| fig-height: 3.5
@@ -183,7 +293,7 @@ ggplot(extralong24)
 
 Ein leeres Bild: ggplot kennt die Tabelle, weiss aber noch nicht, was wohin gehört.
 
-## 4.2 · Zuordnung: Was kommt wohin?
+## 5.2 · Zuordnung: Was kommt wohin?
 
 `aes` (aesthetics) sagt, welche **Spalte** auf welche Achse kommt.
 
@@ -193,7 +303,7 @@ Ein leeres Bild: ggplot kennt die Tabelle, weiss aber noch nicht, was wohin geh�
 ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen))
 ```
 
-## 4.3 · Geometrie: Wie will ich die Daten darstellen?
+## 5.3 · Geometrie: Wie will ich die Daten darstellen?
 
 Jetzt kommen die Punkte. `geom_jitter` schiebt sie ein wenig auseinander, damit sie sich nicht verdecken. Die Farbe ist wieder eine Zuordnung, also in `aes`.
 
@@ -204,7 +314,7 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
   geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5)
 ```
 
-## 4.4 · Facetten: Soll ich aufteilen?
+## 5.4 · Facetten: Soll ich aufteilen?
 
 Jede Art bekommt ihr eigenes Bild.
 
@@ -216,7 +326,7 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
   facet_wrap(~ Heuschrecken_Art, nrow = 1)
 ```
 
-## 4.5 · Statistik: Soll etwas berechnet werden?
+## 5.5 · Statistik: Soll etwas berechnet werden?
 
 ggplot kann selbst rechnen: hier den **Mittelwert** pro Lebensraum, als schwarzen Strich.
 
@@ -229,7 +339,7 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
   stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4)
 ```
 
-## 4.6 · Thema: Wie sieht der Rest aus?
+## 5.6 · Thema: Wie sieht der Rest aus?
 
 Titel, Achsen, Hintergrund. Die Legende brauchen wir nicht mehr, die Namen stehen über den Bildern.
 
@@ -248,16 +358,16 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 ```
 
 ::: {.callout-tip}
-## F4
+## F5
 Welche Art lebt wo? Beschreiben Sie für zwei Arten, in welchem Lebensraum sie am häufigsten sind. Was zeigt die Abbildung nicht?
 :::
 
-# 5 · Ihre Abbildung
+# 6 · Ihre Abbildung
 
 ::: {.callout-tip}
-## F5 · Ihre eigene Abbildung
+## F6 · Ihre eigene Abbildung
 
-Kopieren Sie den letzten Block aus Teil 4 und ändern Sie **eine Schicht nach der anderen**:
+Kopieren Sie den letzten Block aus Teil 5 und ändern Sie **eine Schicht nach der anderen**:
 
 1. Eine andere x-Achse, z. B. `Tageszeit`, `grass` (Grasbedeckung in %) oder `forb.height` (Höhe der Kräuter).
 2. Eine andere Geometrie, z. B. `geom_boxplot()` oder `geom_violin()` statt `geom_jitter()`.

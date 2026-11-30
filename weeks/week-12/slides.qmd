@@ -47,6 +47,9 @@ extralong24$Heuschrecken_Art <- factor(extralong24$Heuschrecken_Art,
   levels = c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb"),
   labels = c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens",
              "Sphingonotus caerulans", "Platycleis albopunctata"))
+mini <- data.frame(Flaeche = 1:6,
+                   Lebensraum = c("Aue", "Aue", "Steppe", "Steppe", "Wald", "Wald"),
+                   Gras = c(10, 20, 60, 50, 30, 20), Anzahl = c(2, 4, 9, 7, 1, 0))
 ```
 
 ## Übersicht
@@ -55,8 +58,8 @@ extralong24$Heuschrecken_Art <- factor(extralong24$Heuschrecken_Art,
 
 | Teil | Dauer | Was |
 |------|-------|-----|
-| Vorlesung | ~35 min | Rottensand · eine Zeile · breit und lang · ggplot in Schichten |
-| Notebook | ~55 min | Tabelle lang machen (20 min) · Abbildung Schicht für Schicht · **Ihre Abbildung** |
+| Vorlesung | ~40 min | Rottensand · Daten laden · eine Zeile · breit und lang · Plotten: die Grundidee · ggplot in Schichten |
+| Notebook | ~50 min | Daten laden und lang machen (20 min) · kleine Tabelle plotten · Schicht für Schicht · **Ihre Abbildung** |
 
 ::: aside
 Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
@@ -66,10 +69,12 @@ Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
 
 Nach heute können Sie …
 
-1. sagen, was in **einer Zeile** einer Datentabelle steht,
-2. eine Tabelle **prüfen**, ohne die Rohdaten zu verändern,
-3. eine Tabelle von **breit** zu **lang** umformen,
-4. mit **ggplot2** eine Abbildung **Schicht für Schicht** bauen.
+1. eine CSV-Datei einlesen, per Code **oder** über das Menü von RStudio,
+2. sagen, was in **einer Zeile** einer Datentabelle steht,
+3. eine Tabelle **prüfen**, ohne die Rohdaten zu verändern,
+4. eine Tabelle von **breit** zu **lang** umformen,
+5. sagen, welche Abbildung zu welchen Spalten passt,
+6. mit **ggplot2** eine Abbildung **Schicht für Schicht** bauen.
 
 # Rottensand
 
@@ -116,6 +121,66 @@ Die Ödland- und Sandschrecken sind am Boden gut getarnt. Im Flug zeigen sie bla
 > Welche Heuschreckenart lebt **wo**?
 
 Dafür brauchen wir zuerst eine Tabelle, mit der man rechnen und plotten kann. Heute ein Jahr, **2024**. Nächste Woche kommt **2019** dazu.
+
+# Daten laden
+
+## Wo sucht R nach Dateien?
+
+:::: columns
+::: {.column width="45%"}
+```text
+week-12/
+├── notebook.qmd
+└── data/
+    └── rottensand_2024.csv
+```
+:::
+::: {.column width="55%"}
+R sucht in **einem** Ordner, dem **Arbeitsverzeichnis**.
+
+```r
+getwd()              # wo bin ich?
+list.files("data")   # was liegt in data?
+```
+:::
+::::
+
+Steht `character(0)`: In RStudio **Session → Set Working Directory → To Source File Location**.
+
+## Zwei Wege zur Tabelle
+
+:::: columns
+::: {.column width="50%"}
+**A · mit Code**
+
+```r
+roh24 <- read.csv(
+  "data/rottensand_2024.csv")
+```
+
+`<-` heisst «speichere unter dem Namen `roh24`».
+:::
+::: {.column width="50%"}
+**B · mit dem Menü**
+
+Fenster **Environment** → **Import Dataset** → **From Text (base)…**
+
+- Name: `roh24`
+- Heading: *Yes*
+- Separator: *Comma*
+:::
+::::
+
+Weg B schreibt eine Zeile Code in die Konsole. **Diese Zeile ins Notebook kopieren:** Nur was im Code steht, kann man wiederholen.
+
+## Pakete: einmal installieren, jedes Mal laden
+
+| | wie | wann |
+|---|---|---|
+| installieren | `install.packages("ggplot2")` oder **Tools → Install Packages…** | **einmal** pro Computer |
+| laden | `library(ggplot2)` | in **jeder** Sitzung |
+
+Heute: **ggplot2** (Abbildungen) und **tidyr** (Tabellen umformen).
 
 # Die Rohdatei
 
@@ -212,6 +277,71 @@ extralong24 <- pivot_longer(long24, cols = OedGer:PlaAlb,
 
 Aus `r nrow(tot24)` Zeilen werden `r nrow(long24)`, dann `r nrow(extralong24)`.
 
+# Plotten: die Grundidee
+
+## Ein Punkt ist eine Zeile
+
+:::: columns
+::: {.column width="45%"}
+```{r}
+knitr::kable(mini, row.names = FALSE)
+```
+:::
+::: {.column width="55%"}
+```{r}
+#| fig-height: 3.4
+#| fig-width: 4.6
+#| out-width: 100%
+ggplot(mini, aes(x = Gras, y = Anzahl)) + geom_point(size = 3, colour = "#2166ac") + theme_slide()
+```
+:::
+::::
+
+Sechs Flächen, sechs Punkte (Kursdaten, erfunden). Eine **Spalte** wird die x-Achse, eine die y-Achse.
+
+## Der Code, Wort für Wort
+
+```r
+ggplot(mini, aes(x = Gras, y = Anzahl)) +
+  geom_point()
+```
+
+| Teil | heisst |
+|---|---|
+| `ggplot(mini, …)` | Nimm die Tabelle `mini` |
+| `aes(x = Gras, y = Anzahl)` | lege `Gras` auf x, `Anzahl` auf y |
+| `+` | und dann … |
+| `geom_point()` | … zeichne Punkte |
+
+`aes` steht für *aesthetics*: alles, was von einer **Spalte** abhängt, also Achsen, Farbe, Grösse.
+
+## Die Art der Spalte entscheidet
+
+```{r}
+#| fig-height: 3
+#| fig-width: 10
+#| out-width: 96%
+pz <- ggplot(mini, aes(Gras, Anzahl)) + geom_point(size = 3, colour = "#2166ac") +
+  labs(title = "Zahl gegen Zahl") + theme_slide()
+pg <- ggplot(mini, aes(Lebensraum, Anzahl)) + geom_point(size = 3, colour = "#2166ac") +
+  labs(title = "Gruppe gegen Zahl") + theme_slide()
+pb <- ggplot(mini, aes(Lebensraum, Anzahl)) + geom_col(fill = "#2166ac") +
+  labs(title = "Gruppe: Balken (Summe)") + theme_slide()
+pz + pg + pb
+```
+
+Ist die x-Achse eine **Zahl** (Gras in %) oder eine **Gruppe** (Lebensraum)? Danach richtet sich die Geometrie.
+
+## Häufige Fehler
+
+| Fehler | richtig |
+|---|---|
+| `+` am Anfang der nächsten Zeile | `+` ans **Ende** der Zeile |
+| `x = "Gras"` | `x = Gras`, Spaltennamen **ohne** Anführungszeichen |
+| `x = gras` | Gross- und Kleinschreibung zählt: `Gras` |
+| `could not find function "ggplot"` | `library(ggplot2)` ausführen |
+| `object 'roh24' not found` | den Block mit `read.csv` zuerst ausführen |
+
 # ggplot in Schichten
 
 ## Eine Abbildung ist ein Stapel
@@ -294,14 +424,15 @@ Excel *kann* plotten. Aber nur das Skript ist **reproduzierbar**.
 
 # Abschluss
 
-## Notebook (~55 min)
+## Notebook (~50 min)
 
 **→ [Notebook Woche 12 öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
 
-1. Die Rohdaten einlesen und **prüfen**
+1. Die Rohdaten **einlesen** (Code oder Menü) und **prüfen**
 2. Die Tabelle **lang** machen
-3. Die Abbildung **Schicht für Schicht** bauen
-4. **Ihre Abbildung:** eine Schicht nach der anderen ändern
+3. Die **Grundidee** an der kleinen Tabelle ausprobieren
+4. Die echte Abbildung **Schicht für Schicht** bauen
+5. **Ihre Abbildung:** eine Schicht nach der anderen ändern
 
 ## Nächste Woche: zwei Jahre, viele Bilder
 
