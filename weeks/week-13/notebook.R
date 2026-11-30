@@ -1,218 +1,218 @@
 # Woche 13 - Notebook (nur R)
-# Farbe und Form: vier neue Abbildungen mit ggplot2 und Ihre eigene Frage
+# Farbe und Form: 2019 dazu, eine Funktion fuer beide Jahre, Werkstatt mit ggplot2
 # In RStudio: Working Directory = weeks/week-13, dann Zeile fuer Zeile ausfuehren.
 # Quarto: notebook.qmd. Knit ohne Quarto: notebook.Rmd.
 
-# Letzte Woche haben Sie aus zwei Dateien eine lange Tabelle gemacht und mit ggplot Boxen, Punkte, Facetten und Karten gezeichnet. Heute lernen Sie vier neue Arten von Abbildungen kennen, jede fuer eine andere Frage. Danach stellen Sie Ihre eigene Frage.
-
+# Letzte Woche haben Sie die Heuschrecken von 2024 in eine lange Tabelle gebracht und mit ggplot Schicht fuer Schicht eine Abbildung gebaut. Heute kommt 2019 dazu. Dann ist Werkstatt: vier Fragen, vier Abbildungen, und am Schluss Ihre eigene.
+#
+# Die Frage fuer heute: Leben die Arten 2024 noch dort, wo sie 2019 lebten? Und wie zeigt man das so, dass man es auf einen Blick sieht?
+#
+# Die Abbildungen. In jedem Bild ist die Art entweder eine Facette (ein Bild pro Art) oder eine Zeile. Lebensraeume: Aue, Steppe, Wald. Jahre: 2019 und 2024.
+#
 # Auftrag
-# 1. Vier neue Abbildungen, je fuer eine Frage (ca. 30 min):
-#    - Zusammenfassen: Wo ist welche Art haeufig? (Farbfeld)
-#    - Veraenderung: Was hat sich von 2019 bis 2024 getan? (Linien und Karte)
-#    - Vielfalt: Wie viele Arten leben auf einem Plot?
-#    - Zusammenhang: Welche Arten kommen gemeinsam vor?
-# 2. Ihre Frage (ca. 20 min): eine Abbildung, ein Titel als Aussage, ein Satz, was sie nicht zeigt.
-
+#
+# 1. Zwei Jahre, eine Tabelle (ca. 20 min): pruefen, ob beide Dateien gleich aufgebaut sind, dann eine Funktion fuer beide Jahre, dann untereinander stapeln.
+# 2. Werkstatt (ca. 25 min): vier Fragen, vier Abbildungen. Bei jeder aendern Sie eine Schicht.
+# 3. Ihre Abbildung (ca. 15 min): eine Frage, eine Abbildung, ein Titel, der die Aussage sagt.
+#
 # ===========================================================================
-# 0 · Die Tabellen von letzter Woche
+# 0 - Vorbereitung
 # ===========================================================================
 #
-# Dieser Block ist der Code aus Woche 12. Weil alles im Code steht, entstehen die Tabellen in einer Sekunde wieder. Einfach ausfuehren.
-
 library(ggplot2)
+library(tidyr)
+list.files("data")
 
+#
+# Steht hier character(0): Session -> Set Working Directory -> To Source File Location (wie letzte Woche).
+#
 roh19 <- read.csv("data/rottensand_2019.csv")
 roh24 <- read.csv("data/rottensand_2024.csv")
+dim(roh19)
+dim(roh24)
 
-arten <- c("OedCae", "CalIta", "OedGer", "SphCae", "PlaAlb", "ManRel")
-namen <- c(OedCae = "Oedipoda caerulescens", CalIta = "Calliptamus italicus",
-           OedGer = "Oedipoda germanica", SphCae = "Sphingonotus caerulans",
-           PlaAlb = "Platycleis albopunctata", ManRel = "Mantis religiosa")
-
-max_besuch <- function(d, art) {
-  zaehlung <- d[, paste0(art, 1:4)]
-  apply(zaehlung, 1, function(x) if (all(is.na(x))) NA else max(x, na.rm = TRUE))
-}
-
-aufbereiten <- function(roh, jahr) {
-  d <- roh[roh$quarter == "tot" & !is.na(roh$temp1), ]
-  kurz <- data.frame(plot = d$plot, jahr = jahr, x = d$Xcoo, y = d$Ycoo,
-                     habitat = d$habitat.type, temp = d$temp1,
-                     boden = d$soil, gras = d$grass, kies = d$gravel,
-                     baum = d$canopy, deckung = d$cover.sum, team = d$observ1)
-  for (a in arten) kurz[[a]] <- max_besuch(d, a)
-  kurz
-}
-
-alle <- rbind(aufbereiten(roh19, 2019), aufbereiten(roh24, 2024))
-alle <- alle[alle$habitat %in% c("forest", "alluvial", "steppe"), ]
-alle$habitat <- factor(alle$habitat, levels = c("forest", "alluvial", "steppe"),
-                       labels = c("Wald", "Aue", "Steppe"))
-
-lang <- NULL
-for (a in arten) {
-  stueck <- alle[, c("plot", "jahr", "x", "y", "habitat", "temp", "boden", "gras", "team")]
-  stueck$art <- namen[a]
-  stueck$anzahl <- alle[[a]]
-  lang <- rbind(lang, stueck)
-}
-
-farben <- c(Wald = "#1e8449", Aue = "#5dade2", Steppe = "#e5a50a")
-
-# Zur Erinnerung: alle hat eine Zeile pro Plot und Jahr (breit, eine Spalte pro Art). lang hat eine Zeile pro Plot, Jahr und Art.
-
+#
 # ===========================================================================
-# 1 · Zusammenfassen: ein Farbfeld
+# 1 - Zwei Jahre, eine Tabelle
 # ===========================================================================
 #
-# Frage: Wo ist welche Art im Mittel haeufig?
+# --- Heissen die Dinge gleich? ---
 #
-# Statt jeden Plot zu zeigen, rechnen wir zuerst einen Mittelwert pro Art und Lebensraum. aggregate macht aus 1000 Zeilen 18:
+# Bevor man zwei Tabellen zusammenlegt, prueft man, ob sie gleich aufgebaut sind. setdiff(a, b) zeigt, was in a steht, aber nicht in b.
+#
+setdiff(names(roh24), names(roh19))   # nur 2024
+head(setdiff(names(roh19), names(roh24)), 12)   # nur 2019 (die ersten 12)
 
-mittel <- aggregate(anzahl ~ art + habitat, data = lang, FUN = mean)
-mittel
+#
+table(roh19$habitat.type[roh19$quarter == "tot"])
+table(roh24$habitat.type[roh24$quarter == "tot"])
 
-# Ein Farbfeld (geom_tile) zeigt so eine Tabelle auf einen Blick. Die Zahl schreiben wir dazu (geom_text).
+#
+# F1
+# 1. Welche Tiere wurden 2024 gezaehlt, aber 2019 nicht? (Tipp: Liz, ArgBru.)
+# 2. Welche Lebensraeume gibt es nur 2024?
+# 3. Letzte Woche stand cols = temp1:ArgBru4, also "alle Spalten von temp1 bis ArgBru4". Warum geht das fuer 2019 nicht?
+#
+# --- Eine Funktion fuer beide Jahre ---
+#
+# Letzte Woche haben wir die Schritte fuer 2024 gemacht. Fuer 2019 braeuchten wir dieselben Schritte noch einmal. Statt den Code zu kopieren, packen wir ihn in eine Funktion (wie next_N in Woche 2). Ein Fehler wird dann einmal korrigiert, und beide Jahre sind korrigiert.
+#
+# Neu ist nur eine Sache: Wir waehlen die Spalten mit Namen aus, statt "von ... bis". So passt die Funktion zu beiden Dateien.
+#
+arten <- c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb")
+artnamen <- c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens",
+              "Sphingonotus caerulans", "Platycleis albopunctata")
 
-ggplot(mittel, aes(x = habitat, y = art, fill = anzahl)) +
+lang_machen <- function(roh, jahr) {
+  # 1. nur ganze, besuchte Flaechen (wie Woche 12)
+  tot <- roh[roh$quarter == "tot" & !is.na(roh$observ1), ]
+  # 2. die Spalten pro Besuch, mit Namen: temp1 ... temp4, observ1 ... PlaAlb4
+  pro_besuch <- c("temp", "observ", arten)
+  spalten <- paste0(rep(pro_besuch, each = 4), 1:4)
+  tot <- tot[, c("plot", "Xcoo", "Ycoo", "habitat.type", "grass", "soil", spalten)]
+  # 3. eine Zeile pro Besuch, dann eine Zeile pro Art (wie Woche 12)
+  lang <- pivot_longer(tot, cols = all_of(spalten),
+                       names_to = c(".value", "Zeitpunkt"), names_pattern = "(.*?)(\\d+)$")
+  lang <- lang[!is.na(lang$observ), ]
+  lang <- pivot_longer(lang, cols = all_of(arten),
+                       names_to = "Art", values_to = "Anzahl")
+  # 4. schoene Namen und das Jahr
+  lang$Art <- factor(lang$Art, levels = arten, labels = artnamen)
+  lang$habitat.type <- factor(lang$habitat.type,
+                              levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
+                              labels = c("Aue", "Steppe", "Wald", "Rhone", "Flussbett"))
+  lang$Jahr <- jahr
+  lang
+}
+
+lang19 <- lang_machen(roh19, 2019)
+lang24 <- lang_machen(roh24, 2024)
+dim(lang19)
+dim(lang24)
+
+#
+# --- Untereinander stapeln ---
+#
+# Beide Tabellen haben jetzt dieselben Spalten. rbind stapelt sie untereinander. Die Spalte Jahr sagt, welche Zeile aus welchem Jahr kommt.
+#
+beide <- rbind(lang19, lang24)
+beide <- beide[beide$habitat.type %in% c("Aue", "Steppe", "Wald"), ]   # nur Lebensraeume, die es in beiden Jahren gibt
+dim(beide)
+table(beide$Jahr)
+head(beide)
+
+#
+# F2
+# Was ist in beide eine Zeile? Warum lassen wir Rhone und Flussbett weg?
+#
+# ===========================================================================
+# 2 - Werkstatt: vier Fragen, vier Abbildungen
+# ===========================================================================
+#
+# Jede Abbildung beantwortet eine Frage. Bei jeder Aufgabe aendern Sie eine Schicht (Emmas Bild aus den Folien).
+#
+# --- 2.1 - Hat sich etwas veraendert? (Geometrie und Statistik) ---
+#
+# Pro Art und Lebensraum: die Zaehlungen als Punkte, der Mittelwert als Strich, 2019 und 2024 nebeneinander.
+#
+ggplot(beide, aes(x = habitat.type, y = Anzahl, colour = factor(Jahr))) +
+  geom_point(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.7),
+             alpha = 0.3, size = 1) +
+  stat_summary(fun = mean, geom = "crossbar", width = 0.6,
+               position = position_dodge(width = 0.7)) +
+  facet_wrap(~ Art, nrow = 1) +
+  scale_colour_manual(values = c("2019" = "#7f8c8d", "2024" = "#d35400")) +
+  labs(x = NULL, y = "Heuschrecken pro Flaeche und Besuch", colour = "Jahr",
+       title = "2019 und 2024 im Vergleich") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+
+#
+# F3
+# 1. Welche Art hat in der Steppe zugelegt, welche abgenommen?
+# 2. Ersetzen Sie fun = mean durch fun = median. Was aendert sich, und warum?
+#
+# --- 2.2 - Wo ist welche Art haeufig? (Farbe) ---
+#
+# Ein Farbfeld zeigt eine Tabelle von Mittelwerten auf einen Blick. Zuerst rechnet aggregate den Mittelwert pro Art, Lebensraum und Jahr: Aus ueber 3000 Zeilen werden 30.
+#
+mittel <- aggregate(Anzahl ~ Art + habitat.type + Jahr, data = beide, FUN = mean)
+head(mittel)
+
+#
+ggplot(mittel, aes(x = habitat.type, y = Art, fill = Anzahl)) +
   geom_tile(colour = "white") +
-  geom_text(aes(label = round(anzahl, 1))) +
+  geom_text(aes(label = round(Anzahl, 1))) +
+  facet_wrap(~ Jahr) +
   scale_fill_gradient(low = "white", high = "#d35400") +
-  labs(x = NULL, y = NULL, fill = "Tiere\npro Plot",
-       title = "Mittlere Anzahl pro Plot, beide Jahre") +
-  theme_minimal(base_size = 12) +
+  labs(x = NULL, y = NULL, fill = "Mittel",
+       title = "Calliptamus lebt vor allem in der Steppe") +
+  theme_minimal() +
   theme(axis.text.y = element_text(face = "italic"), panel.grid = element_blank())
 
-# F1
-# 1. Welche Art ist am staerksten auf die Steppe beschraenkt? Welche ist auch in der Aue haeufig?
-# 2. Aendern Sie FUN = mean zu FUN = median. Was aendert sich, und warum?
-# 3. Probieren Sie eine andere Farbskala: Ersetzen Sie scale_fill_gradient(...) durch scale_fill_viridis_c().
-
-# ===========================================================================
-# 2 · Veraenderung: 2019 und 2024
-# ===========================================================================
-
-# --- Linien zwischen zwei Jahren ---
 #
-# Frage: Ist eine Art 2024 haeufiger als 2019, und wo?
+# F4
+# Ersetzen Sie scale_fill_gradient(...) durch scale_fill_viridis_c(), dann durch scale_fill_viridis_c(option = "magma"). Welche Farbskala lesen Sie am leichtesten?
 #
-# Ein Mittelwert pro Art, Lebensraum und Jahr, dann eine Linie von 2019 nach 2024:
-
-mj <- aggregate(anzahl ~ art + habitat + jahr, data = lang, FUN = mean)
-
-ggplot(mj, aes(x = factor(jahr), y = anzahl, colour = habitat, group = habitat)) +
-  geom_line(linewidth = 1.2) +
-  geom_point(size = 2.5) +
-  facet_wrap(~ art, scales = "free_y") +
-  scale_colour_manual(values = farben) +
-  labs(x = NULL, y = "Tiere pro Plot (Mittel)", colour = NULL) +
-  theme_minimal(base_size = 12) +
-  theme(strip.text = element_text(face = "italic"), legend.position = "top")
-
-# --- Gekommen, geblieben, verschwunden ---
+# --- 2.3 - Wo im Gebiet? (Koordinaten) ---
 #
-# Frage: Auf welchen Plots ist eine Art neu aufgetaucht?
+# Jede Flaeche hat Koordinaten (Xcoo, Ycoo). Damit wird aus der Tabelle eine Karte. Zuerst der Mittelwert pro Flaeche ueber die Besuche.
 #
-# Dafuer brauchen wir die zwei Jahre nebeneinander: merge ueber den Schluessel plot.
+pro_flaeche <- aggregate(Anzahl ~ plot + Xcoo + Ycoo + habitat.type + Art + Jahr,
+                         data = beide, FUN = mean)
 
-art <- "SphCae"   # bitte aendern
+welche <- "Calliptamus italicus"   # hier eine andere Art eintragen
+karte <- pro_flaeche[pro_flaeche$Art == welche, ]
 
-v19 <- alle[alle$jahr == 2019, c("plot", art)]
-v24 <- alle[alle$jahr == 2024, c("plot", "x", "y", art)]
-beide <- merge(v19, v24, by = "plot", suffixes = c("_2019", "_2024"))
-vorher  <- beide[[paste0(art, "_2019")]] > 0
-nachher <- beide[[paste0(art, "_2024")]] > 0
-
-beide$status <- ifelse(vorher & nachher, "geblieben",
-                ifelse(nachher, "neu",
-                ifelse(vorher, "verschwunden", "nie")))
-beide$status <- factor(beide$status, levels = c("neu", "geblieben", "verschwunden", "nie"))
-
-ggplot(beide, aes(x = x, y = y, fill = status)) +
-  geom_point(shape = 21, size = 3.5, colour = "grey40") +
-  scale_fill_manual(values = c(neu = "#28b463", geblieben = "#2471a3",
-                               verschwunden = "#cb4335", nie = "grey90")) +
+ggplot(karte, aes(x = Xcoo, y = Ycoo, size = Anzahl, colour = habitat.type)) +
+  geom_point(alpha = 0.7) +
+  facet_wrap(~ Jahr, ncol = 1) +
+  scale_colour_manual(values = c(Aue = "#5dade2", Steppe = "#e5a50a", Wald = "#1e8449")) +
+  scale_size_area(max_size = 8) +
   coord_equal() +
-  labs(title = paste(namen[art], "2019 -> 2024"), fill = NULL) +
-  theme_void(base_size = 12) +
+  labs(title = welche, colour = "Lebensraum", size = "Mittel") +
+  theme_void() +
   theme(plot.title = element_text(face = "italic"))
 
-table(beide$status)
-
-# F2
-# 1. Welche Art hat in der Steppe am meisten zugelegt? Welche hat abgenommen?
-# 2. Setzen Sie art <- "ManRel" (Gottesanbeterin). Wo ist sie neu?
-# 3. Ist Sphingonotus wirklich haeufiger geworden, oder kann ein Teil davon Zaehlglueck sein (Woche 9)? Was wuerden Sie brauchen, um das zu entscheiden?
-
-# ===========================================================================
-# 3 · Vielfalt: Arten pro Plot
-# ===========================================================================
 #
-# Frage: Wo leben viele Arten zusammen?
+# coord_equal() sorgt dafuer, dass 100 m nach Osten gleich lang sind wie 100 m nach Norden, wie auf einer Karte.
 #
-# Eine neue Spalte: Wie viele der sechs Arten wurden auf dem Plot gefunden?
-
-alle$n_arten <- rowSums(alle[, arten] > 0)
-table(alle$n_arten)
-
-ggplot(alle, aes(x = x, y = y, colour = n_arten)) +
-  geom_point(size = 2.5) +
-  facet_wrap(~ jahr) +
-  scale_colour_viridis_c(breaks = 0:6) +
-  coord_equal() +
-  labs(colour = "Arten") +
-  theme_void(base_size = 12)
-
-ggplot(alle, aes(x = habitat, y = n_arten, fill = habitat)) +
-  geom_boxplot(alpha = 0.4, outlier.shape = NA) +
-  geom_jitter(aes(colour = habitat), width = 0.2, height = 0.1) +
-  facet_wrap(~ jahr) +
-  scale_fill_manual(values = farben, guide = "none") +
-  scale_colour_manual(values = farben, guide = "none") +
-  scale_y_continuous(breaks = 0:6) +
-  labs(x = NULL, y = "Arten pro Plot") +
-  theme_minimal(base_size = 12)
-
-# F3
-# 1. Wo im Gebiet liegen die Plots mit fuenf oder sechs Arten?
-# 2. Ersetzen Sie scale_colour_viridis_c() durch scale_colour_viridis_c(option = "magma") oder "plasma". Welche Skala lesen Sie am leichtesten?
-# 3. Ein Plot mit null Arten: Heisst das, dort lebt keine Heuschrecke?
-
-# ===========================================================================
-# 4 · Zusammenhang: Welche Arten kommen gemeinsam vor?
-# ===========================================================================
+# F5
+# Tragen Sie bei welche eine andere Art ein, z. B. "Sphingonotus caerulans". Wo lebt sie, und hat sich das von 2019 bis 2024 veraendert?
 #
-# Frage: Wenn auf einem Plot viele Calliptamus sind, sind dort auch viele Oedipoda germanica?
+# --- 2.4 - Von der Standard- zur guten Abbildung (Thema) ---
 #
-# Zuerst fuer zwei Arten:
+# Dieselbe Frage zweimal. Zuerst, was ggplot von selbst macht. Dann dieselben Daten mit Titel als Aussage, Achsen in Worten und ruhigem Hintergrund.
+#
+steppe <- beide[beide$habitat.type == "Steppe", ]
 
-ggplot(alle, aes(x = CalIta, y = OedGer, colour = habitat)) +
-  geom_jitter(width = 0.3, height = 0.3, alpha = 0.7, size = 2) +
-  scale_colour_manual(values = farben) +
-  labs(x = "Calliptamus italicus", y = "Oedipoda germanica", colour = NULL) +
-  theme_minimal(base_size = 12)
+ggplot(steppe, aes(x = Art, y = Anzahl, fill = factor(Jahr))) +
+  geom_boxplot()
 
-# Fuer alle Paare auf einmal: die Korrelation zwischen je zwei Arten (zwischen -1 und 1), wieder als Farbfeld.
-
-k <- cor(alle[, arten])
-k_lang <- as.data.frame(as.table(k))
-names(k_lang) <- c("art1", "art2", "r")
-
-ggplot(k_lang, aes(x = art1, y = art2, fill = r)) +
-  geom_tile(colour = "white") +
-  geom_text(aes(label = round(r, 2)), size = 3.5) +
-  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", limits = c(-1, 1)) +
-  labs(x = NULL, y = NULL, fill = "r") +
+#
+gut <- ggplot(steppe, aes(x = Art, y = Anzahl, fill = factor(Jahr))) +
+  geom_boxplot(outlier.alpha = 0.3) +
+  scale_fill_manual(values = c("2019" = "#bdc3c7", "2024" = "#d35400")) +
+  coord_flip() +
+  labs(title = "In der Steppe dominiert Calliptamus, 2019 wie 2024",
+       x = NULL, y = "Heuschrecken pro Flaeche und Besuch", fill = "Jahr") +
   theme_minimal(base_size = 12) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.y = element_text(face = "italic"))
+gut
 
-# F4
-# 1. Welche zwei Arten kommen am haeufigsten gemeinsam vor?
-# 2. Fast alle Korrelationen sind positiv. Heisst das, die Arten helfen einander? Tipp: Schauen Sie die Farben im Streudiagramm an.
-# 3. Rechnen Sie die Korrelation nur fuer die Steppe: cor(alle[allehabitat == "Steppe", arten]). Was aendert sich?
+#
+# coord_flip() dreht die Abbildung: Lange Artnamen stehen jetzt lesbar links.
+#
+# Speichern mit ggsave:
+#
+ggsave("steppe.png", gut, width = 8, height = 4)
 
+#
+# F6
+# Aendern Sie den Titel so, dass er Ihre Aussage sagt. Probieren Sie theme_classic() statt theme_minimal().
+#
 # ===========================================================================
-# 5 · Ihre Frage (ca. 20 min)
+# 3 - Ihre Abbildung (ca. 15 min)
 # ===========================================================================
 #
 # Waehlen Sie eine Frage, machen Sie eine Abbildung, und schreiben Sie:
@@ -220,42 +220,38 @@ ggplot(k_lang, aes(x = art1, y = art2, fill = r)) +
 # - einen Titel, der die Aussage sagt,
 # - einen Satz, was die Abbildung nicht zeigt.
 #
-# Speichern Sie sie mit ggsave("meine_frage.png", width = 8, height = 5) und zeigen Sie sie der Assistenz.
+# Speichern Sie sie mit ggsave und zeigen Sie sie der Assistenz.
 #
-# | Frage | Tabelle | Start |
-# |---|---|---|
-# | Moegen die blaufluegeligen Arten offenen Boden? | lang | aes(x = boden, y = anzahl) + geom_point + facet_wrap(~ art) |
-# | Zaehlt man bei Hitze mehr? | lang | aes(x = temp, y = anzahl) + geom_smooth() |
-# | Zaehlen Teams verschieden, und liegt das an den Orten? | lang | aes(x = team, y = anzahl, colour = habitat) |
-# | Haengt die Vielfalt am Gras? | alle | aes(x = gras, y = n_arten) |
-# | Wo lebt die Gottesanbeterin, und wo ist sie neu? | lang, beide | Abschnitt 2 mit art <- "ManRel" |
-# | Ihre eigene Frage | | |
-
-# F5 · Ihre Abbildung
+# | Frage | Start |
+# |---|---|
+# | Moegen die blaufluegeligen Arten offenen Boden? | aes(x = soil, y = Anzahl) + geom_point() + facet_wrap(~ Art) |
+# | Zaehlt man bei Hitze mehr? | aes(x = temp, y = Anzahl) + geom_smooth() |
+# | Gibt es mehr Tiere, wo viel Gras ist? | aes(x = grass, y = Anzahl, colour = factor(Jahr)) |
+# | Morgen oder Nachmittag? | Zeitpunkt 1 und 3 sind morgens, 2 und 4 nachmittags |
+# | Ihre eigene Frage | |
+#
+# F7 - Ihre Abbildung
 # "Die Abbildung zeigt ... . Sie zeigt nicht, ... ."
-
-# --- Bonus · eine Abbildung als Funktion ---
 #
-# Gefaellt Ihnen eine Abbildung, machen Sie eine Funktion daraus. Dann ist jede Variante eine Zeile, und dieselbe Abbildung entsteht immer gleich.
 
-karte <- function(welche_art, welches_jahr) {
-  d <- lang[lang$art == namen[welche_art] & lang$jahr == welches_jahr, ]
-  ggplot(d, aes(x = x, y = y, size = anzahl, colour = habitat)) +
-    geom_point(alpha = 0.7) +
-    scale_colour_manual(values = farben) +
-    scale_size_area(max_size = 6) +
-    coord_equal() +
-    labs(title = paste(namen[welche_art], welches_jahr)) +
-    theme_void() +
-    theme(plot.title = element_text(face = "italic"))
-}
 
-karte("CalIta", 2024)
+#
+# Inspiration
+# - R Graph Gallery (https://r-graph-gallery.com/): Hunderte Abbildungen, jede mit Code.
+# - R Charts (https://r-charts.com/): nach Art der Abbildung sortiert.
+# - ggplot2 Cheatsheet (https://rstudio.github.io/cheatsheets/html/data-visualization.html): alle Geometrien auf einer Seite.
+#
+# --- Bonus - zwei Abbildungen in einer ---
+#
+# Das Paket patchwork setzt Abbildungen mit + nebeneinander und mit / untereinander. Einmal install.packages("patchwork").
+#
+library(patchwork)
+links <- ggplot(mittel[mittel$Jahr == 2024, ], aes(habitat.type, Art, fill = Anzahl)) +
+  geom_tile() + scale_fill_viridis_c() + labs(x = NULL, y = NULL, title = "2024") + theme_minimal()
+links + gut
 
-# for (a in arten) {
-#   ggsave(paste0("karte_", a, "_2024.png"), karte(a, 2024), width = 8, height = 3)
-# }
-
-# Sechs Dateien in einer Schleife. Naechstes Jahr kommen neue Daten: eine Zahl aendern, alles neu.
+#
+# ---
 #
 # Daten: Feldpraktikum Conservation Biology, Universitaet Bern (Rottensand 2019 und 2024), mit freundlicher Genehmigung. Die Kuerzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.
+#
