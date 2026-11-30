@@ -208,6 +208,14 @@ Vergleichen Sie die Struktur von `extralong24` mit `roh24`. Was fällt Ihnen auf
 - Anz. Zeilen und Spalten
 :::
 
+## 3.1) Export der Daten
+Den aufbereiteten Datensatz können wir nun exportieren um nächstes Mal direkt mit dem richtigen Format loslegen zu können
+```{r}
+
+write.csv(extralong24,
+          file = "data/rottensand_clean_long_2024.csv")
+
+```
 
 # 4 · Plots, plots, plots
 Nun können wir die Daten erkunden und mit verschiedenen Graphen rumspielen. Hier sind ein paar Möglichkeiten, um den Datensatz zu untersuchen.
@@ -324,7 +332,7 @@ ggplot(extralong24, # Daten
 ## F5
 Vergleichen Sie die verschiedenen Darstellungsvorschläge. 
 
-- Wie unterscheiden Sie sich?
+- Wie unterscheiden sie sich?
 - Können Sie sich Vor- un Nachteile der verschiedenen Plots vorstellen?
 - In welcher Darstellung ist die Verteilung der erhobenen Daten am besten erkennbar?
 :::
@@ -389,7 +397,7 @@ ggplot(extralong24, # Daten
 Nehmen Sie den Code aus Schritt 4 und probieren Sie Ihre eigene Darstellung zu machen:
 
 1. Wählen Sie Ihre y-Achse (z.B. `Anz_Beobachtungen`)
-2. Wählen Sie Ihre x-Achse (z.B. `Tageszeit`, `forb.height` (Staudenhöhe), `grass` (Grasbedeckung der Fläche), `Liz` (Echsen))
+2. Wählen Sie Ihre x-Achse (z.B. `Tageszeit`, `forb.height` (Staudenhöhe), `grass` (Grasbedeckung der Fläche), `Liz` (Echsen)
 3. Spielen Sie mit dem Plottyp herum (Punkte, Boxplots, Violinen,...)
 4. Fügen Sie einen Titel hinzu; Bonuspunkte wenn der Titel etwas über das beobachtete Muster aussagt 
 5. Experimentieren Sie mit `facet_wrap`, Legenden, Themen, etc.
