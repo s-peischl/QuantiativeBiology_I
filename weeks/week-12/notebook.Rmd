@@ -1,6 +1,6 @@
 ---
 title: "Woche 12 — Notebook (R Markdown)"
-subtitle: "Tabelle und Schlüssel"
+subtitle: "Zahl und Bild"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 output:
   html_document:
@@ -20,33 +20,36 @@ th, td { padding: 0.4em 1.2em !important; border: 1px solid #ccc; }
 blockquote { font-size: 1em; border-left: 4px solid #2c7fb8; background: #f2f8fc; padding: 0.6em 1em; }
 </style>
 
+Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Jede Fläche (10 × 10 m) wurde an einem Tag **viermal** besucht. Notiert wurden die Heuschrecken und die Fläche: Bodenbedeckung, Wetter, Lebensraum.
 
-Im **Rottensand** (Pfynwald, Wallis) haben Studierende der Universität Bern im Juli **2019** und im Juli **2024** Heuschrecken gezählt. Dieselben 10 × 10 m Flächen, je **vier Besuche**, dazu eine Karte des Lebensraums: wie viel Gras, Kraut, offener Boden, Kies und Stein.
+**Die Frage:** Welche Heuschreckenart lebt **wo**?
 
-Zwei Jahre, zwei Dateien. Zuerst machen Sie daraus **eine** Tabelle. Dann kommt der spannende Teil: Mit dieser Tabelle und **ggplot2** bauen Sie in wenigen Zeilen Abbildungen, für die man in Excel einen Nachmittag klicken würde.
+Dafür bringen wir die Tabelle in eine Form, mit der **ggplot2** in wenigen Zeilen eine Abbildung macht.
 
-**Die Arten** (Kürzel in den Daten):
+**Die fünf Arten** (Kürzel in den Daten):
 
 | Kürzel | Art | |
 |---|---|---|
-| `OedCae` | *Oedipoda caerulescens* | Blauflügelige Ödlandschrecke |
-| `CalIta` | *Calliptamus italicus* | Italienische Schönschrecke |
 | `OedGer` | *Oedipoda germanica* | Rotflügelige Ödlandschrecke |
+| `CalIta` | *Calliptamus italicus* | Italienische Schönschrecke |
+| `OedCae` | *Oedipoda caerulescens* | Blauflügelige Ödlandschrecke |
 | `SphCae` | *Sphingonotus caerulans* | Blauflügelige Sandschrecke |
 | `PlaAlb` | *Platycleis albopunctata* | Westliche Beissschrecke |
-| `ManRel` | *Mantis religiosa* | Gottesanbeterin |
+
+**Die Abbildungen in Teil 4:** **x-Achse** Lebensraum, **y-Achse** Anzahl Heuschrecken pro Fläche und Besuch, **Farbe** die Art. Ab Schritt 4.4 bekommt jede Art ein eigenes Bild.
 
 > **Auftrag**
 >
-> 1. Beide Jahre einlesen und **eine** Tabelle daraus machen (ca. 15 min).
-> 2. Die Tabelle in die **lange Form** bringen: eine Zeile pro Plot, Jahr und Art.
-> 3. **ggplot-Spielplatz** (ca. 30 min): Abbildungen bauen, verändern, ausprobieren. Das ist der Hauptteil.
+> 1. Die Rohdaten einlesen und anschauen: Was ist **eine Zeile**?
+> 2. Die Tabelle **lang** machen: eine Zeile pro Fläche, Besuch und Art.
+> 3. Eine Abbildung **Schicht für Schicht** bauen.
+> 4. Ihre **eigene** Abbildung machen.
 
 Falls Quarto fehlt: dieses `.Rmd` in RStudio öffnen und **Knit** drücken. Noch einfacher: die reine R-Datei [`notebook.R`](notebook.R).
 
-# 0 · Das Projekt
+# 0 · Vorbereitung
 
-Ein Projekt ist ein **Ordner**. Darin liegt dieses Notebook, und daneben ein Ordner `data/` mit den Rohdaten. Die Rohdaten werden **nie von Hand** geändert. Jede Änderung steht im Code.
+Sind die Daten am richtigen Ort?
 
 ```{r}
 list.files("data")
@@ -54,277 +57,203 @@ list.files("data")
 
 Falls hier `character(0)` steht: In RStudio *Session → Set Working Directory → To Source File Location*.
 
-Heute brauchen wir das Paket **ggplot2**. Falls der nächste Block einen Fehler gibt, einmal `install.packages("ggplot2")` ausführen.
+Heute brauchen wir die Pakete **ggplot2** (Abbildungen) und **tidyr** (Tabellen umformen). Falls der nächste Block einen Fehler gibt, einmal `install.packages("ggplot2")` und `install.packages("tidyr")` ausführen.
 
 ```{r}
 library(ggplot2)
+library(tidyr)
 ```
 
-# 1 · Einlesen
+# 1 · Die Rohdaten
+
+**Wichtig:** Die Rohdaten werden **nie von Hand** geändert. Jede Änderung steht im Code.
 
 ```{r}
 roh24 <- read.csv("data/rottensand_2024.csv")
-roh19 <- read.csv("data/rottensand_2019.csv")
-
-dim(roh24)
-dim(roh19)
+dim(roh24)   # Zeilen, Spalten
 ```
 
-Über 130 Spalten. Für jede Art gibt es vier Spalten, eine pro Besuch: `OedCae1` bis `OedCae4`.
+540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche.
+
+Die Spalten, die wir heute brauchen:
+
+| Spalte | Bedeutung |
+|---|---|
+| `plot` | Nummer der Fläche |
+| `quarter` | Quadrant (SW, NW, NE, SE) oder die ganze Fläche (`tot`) |
+| `habitat.type` | Lebensraum: alluvial (Aue), steppe, forest (Wald), rhone, riverbed (Flussbett) |
+| `observ1` bis `observ4` | wer beim Besuch 1 bis 4 gezählt hat (leer: nicht besucht) |
+| `OedGer1` … `PlaAlb4` | Anzahl Heuschrecken pro Art und Besuch |
+| `grass`, `forb`, `soil`, … | Bodenbedeckung in % |
 
 ```{r}
-head(roh24[roh24$quarter == "tot", c("plot", "quarter", "habitat.type", "OedCae1", "OedCae2", "OedCae3", "OedCae4")])
+head(roh24[, c("plot", "quarter", "habitat.type", "OedGer1", "OedGer2", "OedGer3", "OedGer4")])
 ```
 
 > **F1**
 >
-> - Jeder Plot kommt **fünfmal** vor (`quarter` = SW, NW, NE, SE, tot). Was könnte das bedeuten? Schauen Sie sich Plot 3 an: `roh24[roh24$plot == 3, 1:8]`.
-> - Warum haben einige Zeilen überall `NA`?
+> Schauen Sie sich die Rohdaten an, zum Beispiel mit `View(roh24)`. Was ist **eine Zeile**? Was bedeuten die `NA`?
 
-# 2 · Eine Funktion für beide Jahre
+# 2 · Eine Zeile pro Fläche
 
-Wir behalten nur die ganzen, besuchten Plots. Für jede Art nehmen wir die **höchste Zahl** aus den vier Besuchen. Alles steckt in **einer Funktion**: So machen wir für 2019 genau dasselbe wie für 2024, ohne Copy-Paste.
+Wir behalten nur die ganzen Flächen (`tot`), die auch besucht wurden.
 
 ```{r}
-arten <- c("OedCae", "CalIta", "OedGer", "SphCae", "PlaAlb", "ManRel")
+tot24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ]
+nrow(tot24)   # Anzahl besuchte Flächen
 
-# Höchste Zählung über die vier Besuche, für jede Zeile
-max_besuch <- function(d, art) {
-  zaehlung <- d[, paste0(art, 1:4)]
-  apply(zaehlung, 1, function(x) if (all(is.na(x))) NA else max(x, na.rm = TRUE))
-}
-
-aufbereiten <- function(roh, jahr) {
-  d <- roh[roh$quarter == "tot" & !is.na(roh$temp1), ]   # ganze, besuchte Plots
-  kurz <- data.frame(
-    plot    = d$plot,
-    jahr    = jahr,
-    x       = d$Xcoo,             # Koordinaten (Schweizer Landeskoordinaten, m)
-    y       = d$Ycoo,
-    habitat = d$habitat.type,
-    temp    = d$temp1,            # Temperatur beim ersten Besuch
-    boden   = d$soil,             # Deckung in Prozent
-    gras    = d$grass,
-    kies    = d$gravel,
-    baum    = d$canopy,
-    deckung = d$cover.sum,        # Summe aller Deckungen, sollte 100 sein
-    team    = d$observ1           # wer beim ersten Besuch gezählt hat
-  )
-  for (a in arten) {
-    kurz[[a]] <- max_besuch(d, a)
-  }
-  kurz
-}
-
-k24 <- aufbereiten(roh24, 2024)
-k19 <- aufbereiten(roh19, 2019)
-head(k24)
+# Lebensräume mit deutschen Namen
+tot24$habitat.type <- factor(tot24$habitat.type,
+                             levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
+                             labels = c("Aue", "Steppe", "Wald", "Rhone", "Flussbett"))
+table(tot24$habitat.type)
 ```
 
-# 3 · Prüfen und kombinieren
-
-Drei schnelle Fragen an jede Tabelle:
+Beim Erfassen schleichen sich Fehler ein. Darum **prüfen** wir, bevor wir plotten. Die Summe der Bodenbedeckung (`cover.sum`) sollte 100 % sein, die Summe des Strauchbestands (`bush.cover.sum`) 0 oder 100 %.
 
 ```{r}
-sum(duplicated(k19$plot)); sum(duplicated(k24$plot))   # Schlüssel doppelt?
-table(k19$deckung)                                      # Deckung = 100?
-table(k19$habitat); table(k24$habitat)                  # gleiche Namen?
-```
-
-Die zwei Jahre **untereinander** stapeln. Das geht, weil `aufbereiten` beiden Tabellen dieselben Spalten gibt:
-
-```{r}
-alle <- rbind(k19, k24)
-
-# Entscheidung, im Code festgehalten: nur die drei grossen Lebensräume,
-# mit deutschen Namen. Die 4 Plots mit neuen Namen 2024 fallen weg.
-alle <- alle[alle$habitat %in% c("forest", "alluvial", "steppe"), ]
-alle$habitat <- factor(alle$habitat, levels = c("forest", "alluvial", "steppe"),
-                       labels = c("Wald", "Aue", "Steppe"))
-table(alle$jahr, alle$habitat)
+table(tot24$cover.sum)
+table(tot24$bush.cover.sum)
 ```
 
 > **F2**
 >
-> - Welche Plots haben 2019 keine 100 % Deckung? `k19[k19$deckung != 100, ]`
-> - Welche Lebensraum-Namen gibt es nur 2024? Was haben wir mit diesen Plots gemacht, und wo steht das?
+> Was zeigt `table`? Sind alle Einträge sinnvoll? Was würden Sie mit den Flächen machen, bei denen etwas nicht stimmt?
 
-# 4 · Die lange Tabelle
+# 3 · Von breit zu lang
 
-`alle` hat für jede Art eine **eigene Spalte**. Für Abbildungen ist eine andere Form praktischer: **eine Zeile pro Plot, Jahr und Art**, und die Art steht in einer Spalte. Dann kann jede Spalte zu einer Achse, einer Farbe oder einem eigenen Bild werden.
+Jetzt hat jeder Besuch seine eigene Spalte, und jede Art auch. Für ggplot ist es einfacher, wenn jede **Beobachtung** eine eigene **Zeile** hat. Das heisst **lange** Tabelle. `pivot_longer` aus tidyr macht aus Spalten Zeilen.
+
+**Schritt a: eine Zeile pro Besuch.** Aus `OedGer1` … `OedGer4` wird eine Spalte `OedGer` und eine neue Spalte `Zeitpunkt` (1 bis 4).
 
 ```{r}
-namen <- c(OedCae = "Oedipoda caerulescens", CalIta = "Calliptamus italicus",
-           OedGer = "Oedipoda germanica", SphCae = "Sphingonotus caerulans",
-           PlaAlb = "Platycleis albopunctata", ManRel = "Mantis religiosa")
+long24 <- pivot_longer(tot24,
+  cols = temp1:ArgBru4,                  # alle Spalten, die es pro Besuch gibt
+  names_to = c(".value", "Zeitpunkt"),   # Name ohne Zahl, und die Zahl als "Zeitpunkt"
+  names_pattern = "(.*?)(\\d+)$")        # trennt z. B. "OedGer3" in "OedGer" und "3"
 
-lang <- NULL
-for (a in arten) {
-  stueck <- alle[, c("plot", "jahr", "x", "y", "habitat", "temp", "boden", "gras", "team")]
-  stueck$art <- namen[a]
-  stueck$anzahl <- alle[[a]]
-  lang <- rbind(lang, stueck)
-}
+long24 <- long24[!is.na(long24$observ), ]   # nicht besuchte Zeitpunkte weglassen
+long24$Tageszeit <- ifelse(long24$Zeitpunkt %in% c("1", "3"), "Morgen", "Nachmittag")
+dim(long24)
+```
 
-dim(lang)
-head(lang)
+**Schritt b: eine Zeile pro Art.** Aus den fünf Spalten `OedGer` … `PlaAlb` wird eine Spalte `Heuschrecken_Art` und eine Spalte `Anz_Beobachtungen`.
+
+```{r}
+extralong24 <- pivot_longer(long24,
+  cols = OedGer:PlaAlb,                  # die fünf Arten
+  names_to = "Heuschrecken_Art",         # neue Spalte: welche Art
+  values_to = "Anz_Beobachtungen")       # neue Spalte: wie viele
+
+# ausgeschriebene Artnamen
+extralong24$Heuschrecken_Art <- factor(extralong24$Heuschrecken_Art,
+  levels = c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb"),
+  labels = c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens",
+             "Sphingonotus caerulans", "Platycleis albopunctata"))
+
+head(extralong24[, c("plot", "habitat.type", "Zeitpunkt", "Tageszeit",
+                     "Heuschrecken_Art", "Anz_Beobachtungen")])
+dim(extralong24)
 ```
 
 > **F3**
 >
-> - Wie viele Zeilen haben `alle` und `lang`? (`nrow`) Warum hat `lang` genau 6-mal so viele?
-> - Was ist jetzt **eine Zeile**?
+> Vergleichen Sie `extralong24` mit `roh24`: Wie viele Zeilen und Spalten? Was ist jetzt **eine Zeile**?
 
-# 5 · ggplot-Spielplatz
-
-Jede ggplot-Abbildung hat drei Teile:
-
-1. **Daten:** `ggplot(lang, ...)`
-2. **Zuordnung** (`aes`): welche Spalte auf die x-Achse, die y-Achse, die Farbe, die Grösse kommt
-3. **Geometrie** (`geom_...`): Punkte, Boxen, Linien, Balken
-
-Die Teile werden mit `+` verbunden. Wir bauen eine Abbildung in fünf Schritten.
-
-## Schritt 1: Boxen
+Die fertige Tabelle speichern wir für nächste Woche. Die Rohdaten bleiben unverändert.
 
 ```{r}
-#| fig-height: 3.5
-#| fig-width: 7
-ggplot(lang, aes(x = habitat, y = anzahl)) +
-  geom_boxplot()
+write.csv(extralong24, "data/rottensand_clean_long_2024.csv", row.names = FALSE)
 ```
 
-## Schritt 2: jeder Plot ein Punkt
+# 4 · Eine Abbildung, Schicht für Schicht
 
-```{r}
-#| fig-height: 3.5
-#| fig-width: 7
-ggplot(lang, aes(x = habitat, y = anzahl, colour = habitat)) +
-  geom_boxplot(outlier.shape = NA) +
-  geom_jitter(width = 0.2, alpha = 0.5)
+Eine ggplot-Abbildung besteht aus **Schichten**. Jede Schicht beantwortet eine Frage, und mit `+` kommt die nächste dazu. Jeder Block unten fügt **eine** Zeile hinzu.
+
+## 4.1 · Daten: Was habe ich?
+
+```{r, fig.height=3.5, fig.width=7.5}
+ggplot(extralong24)
 ```
 
-## Schritt 3: ein Bild pro Art
+Ein leeres Bild: ggplot kennt die Tabelle, weiss aber noch nicht, was wohin gehört.
 
-Ein Befehl mehr, und jede Art bekommt ihr eigenes Bild. Das ist die Stärke der langen Tabelle.
+## 4.2 · Zuordnung: Was kommt wohin?
 
-```{r}
-#| fig-height: 5.5
-#| fig-width: 9
-ggplot(lang, aes(x = habitat, y = anzahl, colour = habitat)) +
-  geom_boxplot(outlier.shape = NA) +
-  geom_jitter(width = 0.2, alpha = 0.5) +
-  facet_wrap(~ art, scales = "free_y")
+`aes` (aesthetics) sagt, welche **Spalte** auf welche Achse kommt.
+
+```{r, fig.height=3.5, fig.width=7.5}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen))
 ```
 
-## Schritt 4: schön machen
+## 4.3 · Geometrie: Wie will ich die Daten darstellen?
 
-```{r}
-#| fig-height: 5.5
-#| fig-width: 9
-farben <- c(Wald = "#1e8449", Aue = "#5dade2", Steppe = "#e5a50a")
+Jetzt kommen die Punkte. `geom_jitter` schiebt sie ein wenig auseinander, damit sie sich nicht verdecken. Die Farbe ist wieder eine Zuordnung, also in `aes`.
 
-ggplot(lang, aes(x = habitat, y = anzahl, colour = habitat)) +
-  geom_boxplot(outlier.shape = NA) +
-  geom_jitter(width = 0.2, alpha = 0.5) +
-  facet_wrap(~ art, scales = "free_y") +
-  scale_colour_manual(values = farben, guide = "none") +
-  labs(x = NULL, y = "Tiere pro Plot (max. von 4 Besuchen)",
-       title = "Alle sechs Arten sind in der Steppe am häufigsten") +
-  theme_minimal(base_size = 13) +
-  theme(strip.text = element_text(face = "italic"))
+```{r, fig.height=3.5, fig.width=7.5}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5)
 ```
 
-## Schritt 5: dieselben Daten als Karte
+## 4.4 · Facetten: Soll ich aufteilen?
 
-Nur die Zuordnung ändert sich: x und y sind jetzt die Koordinaten, die Grösse ist die Anzahl.
+Jede Art bekommt ihr eigenes Bild.
 
-```{r}
-#| fig-height: 3.6
-#| fig-width: 12
-ggplot(lang, aes(x = x, y = y, size = anzahl, colour = habitat)) +
-  geom_point(alpha = 0.6) +
-  facet_grid(jahr ~ art) +
-  scale_colour_manual(values = farben) +
-  scale_size_area(max_size = 3) +
-  coord_equal() +
-  theme_void() +
-  theme(strip.text.x = element_text(face = "italic", size = 8), legend.position = "bottom")
+```{r, fig.height=3.8, fig.width=10}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1)
 ```
 
-Zwölf Karten, sechs Arten mal zwei Jahre, in acht Zeilen. In Excel wären das zwölf einzelne Diagramme, und bei neuen Daten müsste man alle zwölf neu klicken.
+## 4.5 · Statistik: Soll etwas berechnet werden?
 
-> **F4 · Verändern Sie je **eine** Sache**
+ggplot kann selbst rechnen: hier den **Mittelwert** pro Lebensraum, als schwarzen Strich.
+
+```{r, fig.height=3.8, fig.width=10}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4)
+```
+
+## 4.6 · Thema: Wie sieht der Rest aus?
+
+Titel, Achsen, Hintergrund. Die Legende brauchen wir nicht mehr, die Namen stehen über den Bildern.
+
+```{r, fig.height=3.8, fig.width=10}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4) +
+  labs(title = "Welche Art lebt wo?", x = "Lebensraum",
+       y = "Heuschrecken pro Flaeche und Besuch") +
+  theme_bw() +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+```
+
+> **F4**
 >
-> Nehmen Sie den Code aus Schritt 4 und probieren Sie:
+> Welche Art lebt wo? Beschreiben Sie für zwei Arten, in welchem Lebensraum sie am häufigsten sind. Was zeigt die Abbildung nicht?
+
+# 5 · Ihre Abbildung
+
+> **F5 · Ihre eigene Abbildung**
 >
-> 1. `y = anzahl` ändern zu `y = log1p(anzahl)`. Was wird besser sichtbar?
-> 2. `facet_wrap(~ art)` ändern zu `facet_grid(art ~ jahr)`.
-> 3. `colour = habitat` ändern zu `colour = factor(jahr)` (und die Zeile `scale_colour_manual` löschen).
-> 4. `geom_boxplot` ersetzen durch `geom_violin`.
-> 5. `theme_minimal()` ersetzen durch `theme_dark()` oder `theme_classic()`.
-
-## Eigene Abbildungen
-
-Ein paar Ideen zum Ausprobieren. Starten Sie mit einer Vorlage und verändern Sie sie.
-
-**Mögen die Heuschrecken offenen Boden?**
-
-```{r}
-#| fig-height: 5.5
-#| fig-width: 9
-ggplot(lang, aes(x = boden, y = anzahl, colour = habitat)) +
-  geom_point(alpha = 0.6) +
-  geom_smooth(aes(group = 1), method = "loess", colour = "black", se = FALSE) +
-  facet_wrap(~ art, scales = "free_y") +
-  scale_colour_manual(values = farben) +
-  labs(x = "Offener Boden (%)", y = "Tiere pro Plot") +
-  theme_minimal()
-```
-
-**Zählt man bei Hitze mehr?**
-
-```{r}
-#| fig-height: 5.5
-#| fig-width: 9
-ggplot(lang, aes(x = temp, y = anzahl)) +
-  geom_point(alpha = 0.5) +
-  facet_wrap(~ art, scales = "free_y") +
-  labs(x = "Temperatur beim ersten Besuch (Grad C)", y = "Tiere pro Plot") +
-  theme_minimal()
-```
-
-**Gleicher Plot, zwei Jahre.** Dafür brauchen wir die Jahre **nebeneinander**, mit `merge` über den Schlüssel `plot`:
-
-```{r}
-#| fig-height: 5.5
-#| fig-width: 9
-l19 <- lang[lang$jahr == 2019, c("plot", "art", "anzahl")]
-l24 <- lang[lang$jahr == 2024, c("plot", "art", "anzahl", "habitat")]
-beide <- merge(l19, l24, by = c("plot", "art"), suffixes = c("_2019", "_2024"))
-
-ggplot(beide, aes(x = anzahl_2019, y = anzahl_2024, colour = habitat)) +
-  geom_abline(linetype = "dashed", colour = "grey50") +
-  geom_jitter(width = 0.2, height = 0.2, alpha = 0.7) +
-  facet_wrap(~ art, scales = "free") +
-  scale_colour_manual(values = farben) +
-  labs(x = "Anzahl 2019", y = "Anzahl 2024") +
-  theme_minimal()
-```
-
-> **F5 · Ihre Abbildung**
+> Kopieren Sie den letzten Block aus Teil 4 und ändern Sie **eine Schicht nach der anderen**:
 >
-> 1. Wählen Sie eine Frage (Ideen oben, oder eine eigene) und bauen Sie **eine** Abbildung dazu.
-> 2. Geben Sie ihr einen Titel, der die **Aussage** sagt, nicht nur das Thema.
-> 3. Speichern Sie sie als Datei: `ggsave("meine_abbildung.png", width = 8, height = 5)` direkt nach dem Plot.
-> 4. Was zeigt die Abbildung **nicht**? Ein Satz.
+> 1. Eine andere x-Achse, z. B. `Tageszeit`, `grass` (Grasbedeckung in %) oder `forb.height` (Höhe der Kräuter).
+> 2. Eine andere Geometrie, z. B. `geom_boxplot()` oder `geom_violin()` statt `geom_jitter()`.
+> 3. Einen Titel, der sagt, was man sieht.
+> 4. Ein anderes Thema, z. B. `theme_minimal()` oder `theme_classic()`.
+
+```{r}
+
+```
 
 > **Warum nicht Excel?**
 >
-> - Neue Daten 2025? Eine Zeile `read.csv` mehr, und **alle** Abbildungen entstehen neu.
-> - Jeder Schritt steht im Code: Wer Ihr Notebook laufen lässt, bekommt **dieselbe** Abbildung.
+> - Jeder Schritt steht im Code: Wer Ihr Notebook laufen lässt, bekommt **dieselbe** Abbildung. Das macht Ihre Arbeit **reproduzierbar**.
 > - Ein Wort ändern (`facet_wrap`, `colour`, `geom_violin`) statt jedes Diagramm neu zu klicken.
 
----
-
-*Daten: Feldpraktikum Conservation Biology, Universität Bern (Rottensand 2019 und 2024), mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.*
+*Daten: Feldpraktikum Conservation Biology, Universität Bern (Rottensand 2024), mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.*

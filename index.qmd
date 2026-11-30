@@ -82,13 +82,13 @@ Details: [Modul 1](docs/module-01-overview.qmd) · [Kursinfo (PDF)](docs/kursinf
 
 ## Modul 4 · folgt
 
-**Gemeinschaften und Reproduzierbarkeit** · Tabelle und Schlüssel → Farbe und Form → Geschichte · endet mit **Checkpoint D in Woche 14**.
+**Gemeinschaften und Reproduzierbarkeit** · Zahl und Bild → Farbe und Form → Geschichte · endet mit **Checkpoint D in Woche 14**.
 
 Folien und Notebooks erscheinen hier, sobald der Block frei gegeben ist. Überblick: [Modul 4](docs/module-04-overview.qmd).
 
 | Woche | Datum | Thema | Materialien |
 |------:|------|--------|-------------|
-| 12 | 3. Dez. | Tabelle · Schlüssel | folgt |
+| 12 | 3. Dez. | Zahl · Bild | folgt |
 | 13 | 10. Dez. | Farbe · Form | folgt |
 | 14 | 17. Dez. | Geschichte · **Checkpoint D** | folgt |
 
@@ -109,7 +109,7 @@ Folien und Notebooks erscheinen hier, sobald der Block frei gegeben ist. Überbl
 | 9 | 12. Nov | Stichlinge · Zufall | |
 | 10 | 19. Nov | Wettlauf · Aussterben | |
 | 11 | 26. Nov | Dominanz · Etablierung | **C** |
-| 12 | 3. Dez | Tabelle · Schlüssel | |
+| 12 | 3. Dez | Zahl · Bild | |
 | 13 | 10. Dez | Abbildung · Auswahl | |
 | 14 | 17. Dez | Geschichte · Grenze | **D** |
 

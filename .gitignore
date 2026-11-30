@@ -57,3 +57,4 @@ __pycache__/
 
 # Uploaded papers (licensed PDFs), local only
 literature/
+weeks/week-12/data/rottensand_clean_long_2024.csv

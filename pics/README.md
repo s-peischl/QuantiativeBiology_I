@@ -172,6 +172,12 @@ Lehrskizzen Wochen 5–7: Gametenpool und Hardy–Weinberg (`comic_hwe_gametes`)
 
 Skripte zum Regenerieren der Lehrschemata: `scripts/make_week01_schematics.R`, `scripts/make_week01_schematics_core.R`, `scripts/make_genome_scan_schematic.R`, `scripts/make_simpson_penguins.R`.
 
+## ggplot (`pics/ggplot/`)
+
+| Datei | Quelle | Urheberin | Lizenz |
+|---|---|---|---|
+| `ggplot_schichten.png` | Grafik für den Kurs: ggplot als Stapel von Schichten (Woche 12), Rand zugeschnitten | Emma Ochsner | Kursmaterial; Herkunft der kleinen Beispielplots noch zu bestätigen |
+
 ## Rottensand (`pics/rottensand/`)
 
 Veröffentlichung mit den Daten genehmigt (Nov. 2026).

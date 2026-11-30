@@ -1,6 +1,6 @@
 ---
 title: "Woche 12 — Heuschrecken im Rottensand"
-subtitle: "Tabelle und Schlüssel"
+subtitle: "Zahl und Bild"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 format:
   revealjs:
@@ -31,7 +31,22 @@ execute:
 ```{r}
 #| include: false
 source("../slides-ggplot.R")
-source("../rottensand-prep.R")
+library(tidyr)
+# Dieselben Schritte wie im Notebook
+roh24 <- read.csv("data/rottensand_2024.csv")
+tot24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ]
+tot24$habitat.type <- factor(tot24$habitat.type,
+                             levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
+                             labels = c("Aue", "Steppe", "Wald", "Rhone", "Flussbett"))
+long24 <- pivot_longer(tot24, cols = temp1:ArgBru4, names_to = c(".value", "Zeitpunkt"),
+                       names_pattern = "(.*?)(\\d+)$")
+long24 <- long24[!is.na(long24$observ), ]
+extralong24 <- pivot_longer(long24, cols = OedGer:PlaAlb, names_to = "Heuschrecken_Art",
+                            values_to = "Anz_Beobachtungen")
+extralong24$Heuschrecken_Art <- factor(extralong24$Heuschrecken_Art,
+  levels = c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb"),
+  labels = c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens",
+             "Sphingonotus caerulans", "Platycleis albopunctata"))
 ```
 
 ## Übersicht
@@ -40,8 +55,8 @@ source("../rottensand-prep.R")
 
 | Teil | Dauer | Was |
 |------|-------|-----|
-| Vorlesung | ~45 min | Rottensand · zwei Dateien · ein Schlüssel · lange Tabelle · ggplot |
-| Notebook | ~45 min | Tabelle bauen (15 min) · **ggplot-Spielplatz** (30 min) |
+| Vorlesung | ~35 min | Rottensand · eine Zeile · breit und lang · ggplot in Schichten |
+| Notebook | ~55 min | Tabelle lang machen (20 min) · Abbildung Schicht für Schicht · **Ihre Abbildung** |
 
 ::: aside
 Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
@@ -51,12 +66,10 @@ Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
 
 Nach heute können Sie …
 
-1. sagen, was in einer Zeile einer Datentabelle steht,
-2. zwei Jahre mit **derselben** Funktion aufbereiten,
-3. eine Tabelle **prüfen**, bevor Sie plotten,
-4. zwei Tabellen über einen **Schlüssel** kombinieren: nebeneinander und untereinander,
-5. sagen, warum die Rohdaten nie von Hand geändert werden,
-6. aus einer **langen** Tabelle mit **ggplot2** in wenigen Zeilen eine Abbildung bauen.
+1. sagen, was in **einer Zeile** einer Datentabelle steht,
+2. eine Tabelle **prüfen**, ohne die Rohdaten zu verändern,
+3. eine Tabelle von **breit** zu **lang** umformen,
+4. mit **ggplot2** eine Abbildung **Schicht für Schicht** bauen.
 
 # Rottensand
 
@@ -65,7 +78,7 @@ Nach heute können Sie …
 ![](../../pics/rottensand/rottensand_overview.jpg){fig-alt="Luftbild Rottensand mit Raster der Plots" width="78%"}
 
 ::: aside
-Rottensand, Pfynwald (Wallis). Rote Punkte: Plots mit Nummer. Luftbild swisstopo; Raster: Feldpraktikum Conservation Biology, Universität Bern
+Rottensand, Pfynwald (Wallis). Rote Punkte: Flächen mit Nummer. Luftbild swisstopo; Raster: Feldpraktikum Conservation Biology, Universität Bern
 :::
 
 ## Kies, Steppe, Wald
@@ -76,363 +89,232 @@ Rottensand liegt zwischen der Rhône und dem Föhrenwald:
 - **Steppe**: trocken, offener Boden, Gras und Kräuter,
 - **Wald**: Föhren, Schatten, Streu.
 
-Ein Raster aus **10 × 10 m** Plots liegt über dem ganzen Gebiet. Jeder Plot hat eine Nummer: Das wird unser **Schlüssel**.
+Ein Raster aus **10 × 10 m** Flächen liegt über dem ganzen Gebiet. Jede Fläche hat eine Nummer.
 
-## Was gezählt wird
+## Was gezählt wurde
 
-Feldpraktikum der Universität Bern, Ende Juli **2019** und Ende Juli **2024**:
+Feldpraktikum der Universität Bern, Juli **2024**:
 
-- Jeder Plot wird **viermal** besucht. Gezählt werden Heuschrecken und Gottesanbeterinnen, 2024 auch Eidechsen und Wespenspinnen.
+- Jede Fläche wird an einem Tag **viermal** besucht, morgens und nachmittags. Gezählt werden Heuschrecken, dazu Eidechsen, Gottesanbeterinnen und Wespenspinnen.
 - Bei jedem Besuch notiert: Temperatur, Zeit, Wind, Wolken, wer gezählt hat.
-- Einmal pro Plot kartiert: Wie viel Prozent sind Gras, Kraut, Moos, offener Boden, Kies, Stein, Streu? Wie viel Baumkronen darüber?
+- Einmal pro Fläche kartiert: Wie viel Prozent sind Gras, Kraut, offener Boden, Kies, Stein, Streu?
 
-## Sechs Arten
+## Fünf Arten
 
 | Kürzel | Art | |
 |---|---|---|
-| `OedCae` | *Oedipoda caerulescens* | Blauflügelige Ödlandschrecke |
-| `CalIta` | *Calliptamus italicus* | Italienische Schönschrecke |
 | `OedGer` | *Oedipoda germanica* | Rotflügelige Ödlandschrecke |
+| `CalIta` | *Calliptamus italicus* | Italienische Schönschrecke |
+| `OedCae` | *Oedipoda caerulescens* | Blauflügelige Ödlandschrecke |
 | `SphCae` | *Sphingonotus caerulans* | Blauflügelige Sandschrecke |
 | `PlaAlb` | *Platycleis albopunctata* | Westliche Beissschrecke |
-| `ManRel` | *Mantis religiosa* | Gottesanbeterin |
 
 Die Ödland- und Sandschrecken sind am Boden gut getarnt. Im Flug zeigen sie blaue oder rote Hinterflügel.
 
-## Die Frage für zwei Wochen
+## Die Frage
 
-> Welche Art lebt **wo**?
-> Und ist das **2024** noch so wie **2019**?
+> Welche Heuschreckenart lebt **wo**?
 
-Dafür brauchen wir zuerst **eine** Tabelle aus **zwei** Dateien.
+Dafür brauchen wir zuerst eine Tabelle, mit der man rechnen und plotten kann. Heute ein Jahr, **2024**. Nächste Woche kommt **2019** dazu.
 
-# Zwei Dateien
+# Die Rohdatei
 
 ## So sieht die Rohdatei aus
 
 ```{r}
-knitr::kable(head(roh24[roh24$plot == 3, c("plot", "quarter", "temp1", "OedCae1", "OedCae2", "OedCae3", "OedCae4", "soil", "grass")], 5), row.names = FALSE)
+knitr::kable(head(roh24[roh24$plot == 3, c("plot", "quarter", "habitat.type", "OedGer1", "OedGer2", "OedGer3", "OedGer4", "grass")], 5), row.names = FALSE)
 ```
 
-- **136 Spalten** (2024) und **178 Spalten** (2019).
-- Jeder Plot hat **fünf Zeilen**: vier Viertel (SW, NW, NE, SE) und das Ganze (`tot`).
+- **540 Zeilen, 136 Spalten.**
+- Jede Fläche hat **fünf Zeilen**: vier Quadranten und das Ganze (`tot`).
 - Pro Art **vier Spalten**, eine pro Besuch.
 
 ## Was ist eine Zeile?
 
 Bevor man rechnet, muss man in einem Satz sagen können, was **eine Zeile** ist.
 
-| Tabelle | Eine Zeile ist … |
-|---|---|
-| Rohdatei | ein Viertel **oder** ein ganzer Plot, in einem Jahr |
-| unsere kurze Tabelle | ein ganzer, besuchter Plot, in einem Jahr |
-| `beide` | ein Plot, mit 2019 **und** 2024 nebeneinander |
-| `alle` | ein Plot in einem Jahr, beide Jahre untereinander |
+| Tabelle | Eine Zeile ist … | Zeilen |
+|---|---|---|
+| Rohdatei | ein Quadrant **oder** eine ganze Fläche | `r nrow(roh24)` |
+| nur `tot`, besucht | eine Fläche | `r nrow(tot24)` |
+| lang | eine Fläche bei einem Besuch | `r nrow(long24)` |
+| extra lang | eine Fläche, ein Besuch, **eine Art** | `r nrow(extralong24)` |
 
 ## Rohdaten bleiben roh
 
 ```text
-woche-12/
-├── notebook.qmd        ← alle Schritte stehen hier
+week-12/
+├── notebook.qmd                        ← alle Schritte stehen hier
 └── data/
-    ├── rottensand_2019.csv   ← nie von Hand ändern
-    └── rottensand_2024.csv
+    ├── rottensand_2024.csv             ← nie von Hand ändern
+    └── rottensand_clean_long_2024.csv  ← vom Notebook erzeugt
 ```
 
 Jede Änderung steht im **Code**. Wer das Notebook laufen lässt, bekommt dieselbe Tabelle und dieselbe Abbildung.
 
-## Excel speichert den Weg nicht
+## Prüfen, bevor man plottet
 
-Die Daten von 2019 kamen als **Excel-Datei**. Darin steht für fehlende Werte das Wort «NA», als **Text**.
-
-- Excel zeigt eine schöne Tabelle. Man sieht nichts.
-- R liest die Datei und macht aus jeder Spalte mit einem «NA» eine **Textspalte**. Rechnen geht nicht mehr.
-- Lösung: eine Option beim Einlesen, `na = "NA"`. Sie steht im Skript, das die CSV-Datei erzeugt hat.
-
-Excel *kann* das auch. Aber den Klick, der es repariert, sieht später niemand mehr.
-
-## Eine Funktion, zwei Jahre
+Die Summe des Strauchbestands sollte **0 oder 100 %** sein:
 
 ```{r}
-#| echo: true
-#| eval: false
-aufbereiten <- function(roh, jahr) {
-  d <- roh[roh$quarter == "tot" & !is.na(roh$temp1), ]   # ganze, besuchte Plots
-  kurz <- data.frame(plot = d$plot, jahr = jahr,
-                     habitat = d$habitat.type, boden = d$soil, gras = d$grass)
-  for (a in arten) kurz[[a]] <- max_besuch(d, a)          # höchste von 4 Zählungen
-  kurz
-}
-
-k19 <- aufbereiten(roh19, 2019)
-k24 <- aufbereiten(roh24, 2024)
+tab <- as.data.frame(table(`Summe Strauchbestand (%)` = tot24$bush.cover.sum))
+names(tab)[2] <- "Flächen"
+knitr::kable(tab, row.names = FALSE)
 ```
 
-Kein Copy-Paste: Ein Fehler wird **einmal** korrigiert, und beide Jahre sind korrigiert.
+**Sechs** Flächen haben 50 %. Im Feld, bei 35 °C, passiert so etwas. Wichtig ist, dass man es **findet**, bevor man Schlüsse zieht, und dass im Code steht, was man damit macht.
 
-# Prüfen
-
-## Drei Fragen an jede Tabelle
-
-1. **Ist der Schlüssel eindeutig?** Keine Plotnummer doppelt: 2019 `r sum(duplicated(k19$plot))`, 2024 `r sum(duplicated(k24$plot))`. ✓
-2. **Ergeben die Deckungen 100 %?** 2024 alle. 2019 nicht: Plot 51 hat `r k19$deckung[k19$plot == 51]` %, Plot 104 hat `r k19$deckung[k19$plot == 104]` %.
-3. **Heissen die Dinge gleich?** Nächste Folie.
-
-## Heissen die Dinge gleich?
-
-```{r}
-hab <- merge(as.data.frame(table(Lebensraum = k19$habitat)),
-             as.data.frame(table(Lebensraum = k24$habitat)),
-             by = "Lebensraum", all = TRUE)
-names(hab) <- c("Lebensraum", "2019", "2024")
-hab[is.na(hab)] <- 0
-knitr::kable(hab, row.names = FALSE)
-```
-
-2024 gibt es zwei neue Namen. «rhone» und «riverbed» sind vermutlich dasselbe wie *alluvial*, aber das steht nirgends. Nachfragen, bevor man zusammenlegt.
-
-## Echte Fehler
-
-Die Fehler sind **echt**. Im Feld, bei 35 °C, schreibt man schnell 105 statt 100.
-
-- Wichtig ist nicht, dass es keine Fehler gibt.
-- Wichtig ist, dass man sie **findet**, bevor man Schlüsse zieht.
-- Und dass im Code steht, was man mit ihnen gemacht hat.
-
-# Kombinieren
-
-## Nebeneinander: `merge`
-
-Zeilen mit **demselben Schlüssel** werden zusammengelegt.
-
-:::: columns
-::: {.column width="30%"}
-**2019**
-
-| plot | OedCae |
-|---|---|
-| 3 | 4 |
-| 5 | 0 |
-| 7 | 2 |
-:::
-::: {.column width="30%"}
-**2024**
-
-| plot | OedCae |
-|---|---|
-| 3 | 9 |
-| 7 | 1 |
-| 60 | 3 |
-:::
-::: {.column width="40%"}
-**`merge(by = "plot")`**
-
-| plot | 2019 | 2024 |
-|---|---|---|
-| 3 | 4 | 9 |
-| 7 | 2 | 1 |
-:::
-::::
-
-Plots, die nur in einem Jahr da sind, fallen weg: Aus `r nrow(k19)` und `r nrow(k24)` Plots werden **`r nrow(beide)`**.
-
-::: aside
-Zahlen zur Illustration
-:::
-
-## Untereinander: `rbind`
-
-Die Tabellen werden **gestapelt**, mit einer Spalte `jahr`.
-
-| plot | jahr | OedCae |
-|---|---|---|
-| 3 | 2019 | 4 |
-| 5 | 2019 | 0 |
-| … | … | … |
-| 3 | 2024 | 9 |
-| 60 | 2024 | 3 |
-
-Das geht nur, wenn beide Tabellen **dieselben Spalten** haben. Dafür sorgt `aufbereiten`.
-
-## Welche Tabelle für welche Frage?
-
-| Frage | Tabelle |
-|---|---|
-| Ist *Calliptamus* in der Steppe häufiger als im Wald? | `alle` (untereinander) |
-| Hat ein Plot mit vielen Tieren 2019 auch 2024 viele? | `beide` (nebeneinander) |
-| Wo ist eine Art neu aufgetaucht? | `beide` |
-| Gibt es mehr Arten pro Plot als 2019? | `alle` |
-
-## Gleicher Plot, zwei Jahre
-
-```{r}
-#| fig-height: 3.6
-#| fig-width: 5
-#| out-width: 55%
-ggplot(beide, aes(OedCae_2019, OedCae_2024)) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey60") +
-  geom_jitter(width = 0.15, height = 0.15, colour = col_blue, size = 2, alpha = 0.8) +
-  labs(x = "Anzahl 2019", y = "Anzahl 2024", title = "Oedipoda caerulescens") +
-  theme_slide() +
-  theme(plot.title = element_text(face = "italic"))
-```
-
-Gleicher Plot, gleiche Methode, oft ganz andere Zahlen. Zählen ist eine **Stichprobe** (Woche 9). Und vier Besuche im Juli sind nicht der ganze Sommer.
-
-# Von der Tabelle zur Abbildung
+# Von breit zu lang
 
 ## Breit oder lang?
 
 :::: columns
-::: {.column width="50%"}
-**Breit:** eine Spalte pro Art
+::: {.column width="45%"}
+**Breit:** eine Spalte pro Besuch und Art
 
-| plot | jahr | OedCae | CalIta | … |
-|---|---|---|---|---|
-| 3 | 2024 | 9 | 2 | … |
-| 5 | 2024 | 0 | 14 | … |
-:::
-::: {.column width="50%"}
-**Lang:** eine Zeile pro Plot, Jahr und Art
-
-| plot | jahr | art | anzahl |
+| plot | OedGer1 | OedGer2 | … |
 |---|---|---|---|
-| 3 | 2024 | OedCae | 9 |
-| 3 | 2024 | CalIta | 2 |
-| 5 | 2024 | OedCae | 0 |
-| 5 | 2024 | CalIta | 14 |
+| 3 | 0 | 2 | … |
+| 5 | 1 | 0 | … |
+:::
+::: {.column width="55%"}
+**Lang:** eine Zeile pro Fläche, Besuch und Art
+
+| plot | Zeitpunkt | Art | Anzahl |
+|---|---|---|---|
+| 3 | 1 | OedGer | 0 |
+| 3 | 2 | OedGer | 2 |
+| 3 | 1 | CalIta | 4 |
 :::
 ::::
 
-In der langen Tabelle ist die **Art eine Spalte**. Jede Spalte kann eine Achse, eine Farbe oder ein eigenes Bild werden.
+In der langen Tabelle sind **Besuch** und **Art** eigene Spalten. Jede Spalte kann eine Achse, eine Farbe oder ein eigenes Bild werden.
 
 ::: aside
 Zahlen zur Illustration
 :::
 
-## ggplot in drei Teilen
+## Zwei Schritte mit `pivot_longer`
+
+**a) Besuche:** aus `OedGer1` … `OedGer4` wird `OedGer` plus eine Spalte `Zeitpunkt`.
 
 ```r
-ggplot(lang, aes(x = habitat, y = anzahl, colour = habitat)) +
-  geom_boxplot()
+long24 <- pivot_longer(tot24, cols = temp1:ArgBru4,
+                       names_to = c(".value", "Zeitpunkt"), names_pattern = "(.*?)(\\d+)$")
 ```
 
-1. **Daten:** welche Tabelle (`lang`)
-2. **Zuordnung** (`aes`): welche Spalte auf x, y, Farbe, Grösse
-3. **Geometrie** (`geom_…`): Punkte, Boxen, Linien, Balken
+**b) Arten:** aus `OedGer` … `PlaAlb` wird `Heuschrecken_Art` plus `Anz_Beobachtungen`.
 
-Mit `+` kommt jeweils eine Schicht dazu: weitere Geometrien, Farben, Titel, ein Bild pro Gruppe.
+```r
+extralong24 <- pivot_longer(long24, cols = OedGer:PlaAlb,
+                            names_to = "Heuschrecken_Art", values_to = "Anz_Beobachtungen")
+```
 
-## Schritt 1: eine Zeile
+Aus `r nrow(tot24)` Zeilen werden `r nrow(long24)`, dann `r nrow(extralong24)`.
+
+# ggplot in Schichten
+
+## Eine Abbildung ist ein Stapel
+
+![](../../pics/ggplot/ggplot_schichten.png){fig-alt="Grafik: ggplot als Stapel von Schichten, von unten nach oben Daten, Ästhetik, Geometrie, Facetten, Statistik, Koordinaten, Thema, jede mit einer Frage und der passenden Code-Zeile" style="max-height:520px"}
+
+::: aside
+Grafik: Emma Ochsner
+:::
+
+## 1 · Daten und Zuordnung
+
+*Was habe ich? Was kommt wohin?*
 
 ```{r}
 #| echo: true
 #| fig-height: 2.6
-#| fig-width: 7
-#| out-width: 62%
-ggplot(lang, aes(habitat, anzahl)) +
-  geom_boxplot()
+#| fig-width: 8
+#| out-width: 70%
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen))
 ```
 
-Funktioniert. Aber alle Arten sind vermischt, und man sieht nicht, wie viele Plots es sind.
+Die Achsen stehen, aber noch keine Daten.
 
-## Schritt 2: Punkte und ein Bild pro Art
+## 2 · Geometrie
+
+*Wie will ich die Daten darstellen?*
 
 ```{r}
 #| echo: true
-#| fig-height: 3.3
-#| fig-width: 9
-#| out-width: 82%
-ggplot(lang, aes(habitat, anzahl, colour = habitat)) +
-  geom_boxplot(outlier.shape = NA) +
-  geom_jitter(width = 0.2, alpha = 0.5) +
-  facet_wrap(~ art, scales = "free_y", nrow = 2)
+#| fig-height: 2.8
+#| fig-width: 8.5
+#| out-width: 74%
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5)
 ```
 
-## Schritt 3: schön machen
+## 3 · Facetten und Statistik
+
+*Soll ich aufteilen? Soll etwas berechnet werden?*
 
 ```{r}
 #| echo: true
-#| fig-height: 3.3
-#| fig-width: 9
-#| out-width: 78%
-ggplot(lang, aes(habitat, anzahl, colour = habitat)) +
-  geom_boxplot(outlier.shape = NA) + geom_jitter(width = 0.2, alpha = 0.5) +
-  facet_wrap(~ art, scales = "free_y", nrow = 2) +
-  scale_colour_manual(values = hab_farben, guide = "none") +
-  labs(x = NULL, y = "Tiere pro Plot", title = "Am häufigsten in der Steppe") +
-  theme_minimal(base_size = 13) + theme(strip.text = element_text(face = "italic"))
-```
-
-## Schritt 4: dieselben Daten als Karte
-
-```{r}
-#| echo: true
-#| fig-height: 3.4
+#| fig-height: 2.8
 #| fig-width: 11
-#| out-width: 100%
-ggplot(lang, aes(x, y, size = anzahl, colour = habitat)) +
-  geom_point(alpha = 0.6) + facet_grid(jahr ~ art) +
-  scale_colour_manual(values = hab_farben) + scale_size_area(max_size = 3) +
-  coord_equal() + theme_void() + theme(strip.text.x = element_text(face = "italic", size = 9))
+#| out-width: 96%
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4)
 ```
 
-Zwölf Karten, sechs Arten mal zwei Jahre. Nur die Zuordnung in `aes` hat sich geändert.
+## 4 · Thema
+
+*Wie sieht der Rest aus?*
+
+```{r}
+#| echo: true
+#| fig-height: 3
+#| fig-width: 11
+#| out-width: 96%
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4) +
+  labs(title = "Welche Art lebt wo?", x = "Lebensraum", y = "pro Flaeche und Besuch") +
+  theme_bw() + theme(legend.position = "none", axis.text.x = element_text(angle = 90))
+```
 
 ## Warum nicht Excel?
 
 | | Excel | Skript mit ggplot |
 |---|---|---|
-| 12 Karten | 12 Diagramme einzeln klicken | `facet_grid(jahr ~ art)` |
+| fünf Bilder, eins pro Art | fünf Diagramme einzeln klicken | `facet_wrap(~ Heuschrecken_Art)` |
 | andere Farbe für alle | jedes Diagramm einzeln | eine Zeile |
-| neue Daten 2025 | alles neu klicken | `read.csv` einmal mehr, alles entsteht neu |
+| neue Daten | alles neu klicken | einmal neu laufen lassen |
 | Wie entstand die Abbildung? | steht nirgends | steht im Code |
 
-Excel *kann* plotten. Aber nur das Skript ist **reproduzierbar**: Wer es laufen lässt, bekommt dieselbe Abbildung.
+Excel *kann* plotten. Aber nur das Skript ist **reproduzierbar**.
 
 # Abschluss
 
-## Notebook (~45 min)
+## Notebook (~55 min)
 
 **→ [Notebook Woche 12 öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
 
-1. Beide Jahre einlesen und mit `aufbereiten` zu **einer** Tabelle machen (ca. 15 min)
-2. Die **lange** Tabelle bauen: eine Zeile pro Plot, Jahr und Art
-3. **ggplot-Spielplatz** (ca. 30 min): eine Abbildung in fünf Schritten, dann verändern und eigene Abbildungen bauen
+1. Die Rohdaten einlesen und **prüfen**
+2. Die Tabelle **lang** machen
+3. Die Abbildung **Schicht für Schicht** bauen
+4. **Ihre Abbildung:** eine Schicht nach der anderen ändern
 
-## Take-home
+## Nächste Woche: zwei Jahre, viele Bilder
 
-1. Erst sagen, was **eine Zeile** ist. Dann rechnen.
-2. Rohdaten bleiben roh. Jede Änderung steht im Code.
-3. Eine **Funktion** für alle Dateien statt Copy-Paste.
-4. Vor dem Plotten **prüfen**: Schlüssel, Summen, Namen.
-5. `merge` legt nebeneinander (über den Schlüssel), `rbind` stapelt.
-6. Eine **lange** Tabelle plus ggplot: jede Spalte kann Achse, Farbe oder ein eigenes Bild werden.
+2019 kommt dazu: Zwei Tabellen **kombinieren**, dann vergleichen. Ist das 2024 noch so wie 2019?
 
-## Nächste Woche: Farbe und Form
-
-```{r}
-#| fig-height: 3.6
-#| fig-width: 9
-#| out-width: 92%
-ggplot(lang[lang$jahr == 2024, ], aes(x, y, size = anzahl, colour = habitat)) +
-  geom_point(alpha = 0.75) +
-  scale_colour_manual(values = hab_farben, name = NULL) +
-  scale_size_area(max_size = 4, guide = "none") +
-  facet_wrap(~ art, ncol = 3) +
-  coord_equal() +
-  theme_void(base_size = 13) +
-  theme(strip.text = element_text(face = "italic"), legend.position = "top")
-```
-
-Dieselbe Tabelle, sechs Karten. Nächste Woche ist **Werkstatt**: von der Standard-Abbildung zu einer, die man gern anschaut.
+Und dann **Werkstatt**: von der Standard-Abbildung zu einer, die man gern anschaut.
 
 ## Daten und Dank
 
 :::: {.lit}
-- **Daten:** Feldpraktikum Conservation Biology, Universität Bern, Rottensand 2019 und 2024. Mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.
-- **Aufbereitung:** `scripts/make_rottensand_data.R` (Excel → CSV, Teamcodes). Sonst unverändert.
-- **Luftbild:** swisstopo.
+- **Daten:** Feldpraktikum Conservation Biology, Universität Bern, Rottensand 2024. Mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.
+- **Luftbild:** swisstopo. **Grafik ggplot-Schichten:** Emma Ochsner.
+- Wickham, H. (2010). A layered grammar of graphics. *Journal of Computational and Graphical Statistics* 19: 3–28. [doi:10.1198/jcgs.2009.07098](https://doi.org/10.1198/jcgs.2009.07098)
 - Wickham, H. (2014). Tidy data. *Journal of Statistical Software* 59(10). [doi:10.18637/jss.v059.i10](https://doi.org/10.18637/jss.v059.i10)
 ::::
 

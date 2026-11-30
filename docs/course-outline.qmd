@@ -38,7 +38,7 @@ format:
 | 9 | Do., **12. Nov. 2026**, 08:15–10:00 Uhr | Stichlinge · Zufall |
 | 10 | Do., **19. Nov. 2026**, 08:15–10:00 Uhr | Resistenz · Rettung |
 | 11 | Do., **26. Nov. 2026**, 08:15–10:00 Uhr | Wolke · Fortbestand · **Checkpoint C** |
-| 12 | Do., **3. Dez. 2026**, 08:15–10:00 Uhr | Tabelle · Schlüssel |
+| 12 | Do., **3. Dez. 2026**, 08:15–10:00 Uhr | Zahl · Bild |
 | 13 | Do., **10. Dez. 2026**, 08:15–10:00 Uhr | Abbildung · Auswahl |
 | 14 | Do., **17. Dez. 2026**, 08:15–10:00 Uhr | Geschichte · Grenze · **Checkpoint D** |
 
@@ -248,18 +248,18 @@ Dieselbe Programmierlogik wie zuvor; neues Untersuchungsobjekt = **Zufall in $p$
 
 Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand** (Pfynwald, Wallis), gezählt im Feldpraktikum Conservation Biology der Universität Bern, **2019 und 2024** auf denselben Plots. Der Engpass ist nicht das Modell: zwei Dateien, eine Frage, eine Abbildung, die jemand anderes **noch einmal erzeugen** kann.
 
-**Didaktischer Bogen:** Tabelle und Schlüssel → Farbe und Form (Werkstatt) → Geschichte und Grenze (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
+**Didaktischer Bogen:** Zahl und Bild → Farbe und Form (Werkstatt) → Geschichte und Grenze (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
 
-### Woche 12 — Tabelle und Schlüssel
+### Woche 12 — Zahl und Bild
 **Wann:** Do., 3. Dez. 2026, 08:15–10:00 Uhr  
 **Materialien:** folgt
 
-- **Sitzung:** ~45 min Vorlesung + ~45 min Notebook
-- Rottensand: Aue, Steppe, Wald; ein Raster aus 10 × 10 m Plots, vier Besuche pro Jahr
-- Was ist eine Zeile? Rohdatei (Viertel und ganze Plots) gegen kurze Tabelle
-- Eine Funktion `aufbereiten()` für beide Jahre statt Copy-Paste
-- Prüfen: eindeutiger Schlüssel, Deckungen = 100 %, gleiche Namen in beiden Jahren (echte Fehler)
-- Kombinieren: `merge` (nebeneinander, über die Plotnummer) und `rbind` (untereinander)
+- **Sitzung:** ~35 min Vorlesung + ~55 min Notebook
+- Rottensand 2024: Aue, Steppe, Wald; ein Raster aus 10 × 10 m Flächen, vier Besuche
+- Was ist eine Zeile? Rohdatei (Quadranten und ganze Flächen) gegen die fertige Tabelle
+- Prüfen, ohne die Rohdaten zu ändern (echte Fehler)
+- Breit zu lang mit `pivot_longer`: eine Zeile pro Fläche, Besuch und Art
+- ggplot2 Schicht für Schicht (Daten, Zuordnung, Geometrie, Facetten, Statistik, Thema), dann die eigene Abbildung
 - Excel vs Skript: Excel kann plotten, speichert den Klickpfad nicht
 
 ### Woche 13 — Farbe und Form

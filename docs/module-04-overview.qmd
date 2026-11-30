@@ -29,11 +29,11 @@ Abbildung — und jemand anderes soll dieselbe Abbildung **noch einmal
 erzeugen** können.
 
 Excel *kann* plotten. Es speichert den Klickpfad nicht. Ein R-Projekt
-speichert die Schritte. Notebooks bleiben base R, ggplot2 gibt es als Bonus.
+speichert die Schritte. In Woche 12 kommt ggplot2 dazu, Schicht für Schicht.
 
 | Woche | Datum | Thema | Fokus |
 |------:|------|--------|--------|
-| **12** | 3. Dez. | Tabelle · Schlüssel | zwei Jahre einlesen · eine Funktion für beide · prüfen · `merge` und `rbind` |
+| **12** | 3. Dez. | Zahl · Bild | Rottensand 2024 einlesen · prüfen · breit zu lang · ggplot Schicht für Schicht |
 | **13** | 10. Dez. | Farbe · Form | Werkstatt: Makeover · Karten · Fallstricke · eigene Frage |
 | **14** | 17. Dez. | Geschichte · Grenze | **Checkpoint D** · das Dokument, nicht der Screenshot |
 

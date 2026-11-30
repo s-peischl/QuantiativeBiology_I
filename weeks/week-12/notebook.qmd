@@ -1,6 +1,6 @@
 ---
 title: "Woche 12 — Notebook"
-subtitle: "Tabelle und Schlüssel"
+subtitle: "Zahl und Bild"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 lang: de
 format:
@@ -18,33 +18,38 @@ execute:
   freeze: false
 ---
 
-# Ziel
+Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Jede Fläche (10 × 10 m) wurde an einem Tag **viermal** besucht. Notiert wurden die Heuschrecken und die Fläche: Bodenbedeckung, Wetter, Lebensraum.
 
-- den Umgang mit einem echten Datensatz lernen
-- verschiedene Darstellungsmöglichkeiten mit **ggplot** kennenlernen 
+**Die Frage:** Welche Heuschreckenart lebt **wo**?
 
----
+Dafür bringen wir die Tabelle in eine Form, mit der **ggplot2** in wenigen Zeilen eine Abbildung macht.
 
-Im Rahmen des Naturschutzbiologie Research Practicals haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Dafür haben sie 10 × 10 m Flächen **vier Mal** im Verlauf eines Tages besucht und neben den Heuschreckenzahlen auch Beobachtungen zu den Flächen erhoben. Zum Beispiel haben sie festgehalten, wie die Bodenbedeckung, oder wie das Wetter zum Zeitpunkt der Beobachtung war.
-
-Wir bereiten nun den gegebenen Datensatz so vor, damit wir mithilfe **ggplot2** wenigen Zeilen Abbildungen gestalten können, für die man in Excel einen Nachmittag klicken würde.
-
-**Die Heuschreckenarten** (Kürzel in den Daten):
+**Die fünf Arten** (Kürzel in den Daten):
 
 | Kürzel | Art | |
 |---|---|---|
-| `OedCae` | *Oedipoda caerulescens* | Blauflügelige Ödlandschrecke |
-| `CalIta` | *Calliptamus italicus* | Italienische Schönschrecke |
 | `OedGer` | *Oedipoda germanica* | Rotflügelige Ödlandschrecke |
+| `CalIta` | *Calliptamus italicus* | Italienische Schönschrecke |
+| `OedCae` | *Oedipoda caerulescens* | Blauflügelige Ödlandschrecke |
 | `SphCae` | *Sphingonotus caerulans* | Blauflügelige Sandschrecke |
 | `PlaAlb` | *Platycleis albopunctata* | Westliche Beissschrecke |
 
+**Die Abbildungen in Teil 4:** **x-Achse** Lebensraum, **y-Achse** Anzahl Heuschrecken pro Fläche und Besuch, **Farbe** die Art. Ab Schritt 4.4 bekommt jede Art ein eigenes Bild.
 
----
+::: {.callout-important}
+## Auftrag
+
+1. Die Rohdaten einlesen und anschauen: Was ist **eine Zeile**?
+2. Die Tabelle **lang** machen: eine Zeile pro Fläche, Besuch und Art.
+3. Eine Abbildung **Schicht für Schicht** bauen.
+4. Ihre **eigene** Abbildung machen.
+:::
+
+Andere Formate: [R Markdown](notebook.Rmd) · [nur R](notebook.R)
 
 # 0 · Vorbereitung
 
-Sind die Daten am richtigen Ort? Wichtig: die Rohdaten werden **nie von Hand** geändert. Jede Änderung steht im Code und jede neue Version wird neu abgespeichert.
+Sind die Daten am richtigen Ort?
 
 ```{r}
 list.files("data")
@@ -52,372 +57,222 @@ list.files("data")
 
 Falls hier `character(0)` steht: In RStudio *Session → Set Working Directory → To Source File Location*.
 
-Heute brauchen wir die Pakete **ggplot2** und **tidyr**. Falls der nächste Block einen Fehler gibt, einmal `install.packages("ggplot2")` und `install.packages("tidyr")` ausführen.
+Heute brauchen wir die Pakete **ggplot2** (Abbildungen) und **tidyr** (Tabellen umformen). Falls der nächste Block einen Fehler gibt, einmal `install.packages("ggplot2")` und `install.packages("tidyr")` ausführen.
 
 ```{r}
-
-library(ggplot2) # für die Plots
-library(tidyr) # für die Manupulation der Daten
-
+library(ggplot2)
+library(tidyr)
 ```
 
-# 1 · Daten einlesen und anschauen
+# 1 · Die Rohdaten
+
+**Wichtig:** Die Rohdaten werden **nie von Hand** geändert. Jede Änderung steht im Code.
 
 ```{r}
-# Daten einlesen
 roh24 <- read.csv("data/rottensand_2024.csv")
-
-# Die Rohdaten separat anschauen
-#View(roh24) # wenn Sie diese Zeile auskommentieren, können Sie sich die Daten direkt anschauen
-str(roh24) # str zeigt Ihnen die Struktur des Datensatzes
-
+dim(roh24)   # Zeilen, Spalten
 ```
-540 Beobachtungen (Zeilen) von 136 Variabeln (Spalten). Jeder `plot` (Fläche) ist fünf Mal vertreten. Das ist, weil jede Fläche in vier Quadranten aufgeteilt wurde (A, B, C, D) und wir zudem einen totalen Wert haben (`quarter == "tot"). Ausserdem wurdeen überall die Beobachtungen von den Heuschrecken und verschiedenen Umweltvariabeln wie Temperatur und Wolkenbedeckung vier Mal wiederholt.
 
-| Kürzel | Erklärung | Messung oder vorgegeben? | mögliche Werte |
-|---|---|---|---|
-| `plot` | Flächennummer| vorgegeben | 0-107 |
-| `quarterX` | Name des Quadranten | vorgegeben | A, B, C, D, tot |
-| `quarter` | Aurichtung des Quadranten | vorgegeben | SW, NW, NE, SE, tot |
-| `Xcoo` | X-Koordinaten | vorgegeben | 611900-614400 |
-| `Ycoo` | Y-Koordinaten | vorgegeben | 128200-129300 |
-| `temp` | Temperatur bei Beobachtung | Messung | ? |
-| `time` | Zeitpunkt der Beobachtung | Messung | 24h59 |
-| `wind` | Schätzung der Windstärke | Messung | 0-6 |
-| `schade` | Schätzung der Beschattung | Messung | 0-100 % |
-| `cloud` | Schätzung der Wolkendeckung | Messung | 0-100 % |
-| `observ` | Wer die Beobachtung gemacht hat | Messung | variabel |
-| `OedGer`, `CalIta`, `OedCae`, `SphCae`, `PlaAlb` | Anzahl Heuschrecken pro Art | Messung | 0-? |
-| `Liz`, `ManRel`, `ArgBru` | Anzahl bekannter Heuschreckenräuber (Echsen, Gottesanbeterinnen, Wespenspinnen) | Messung | 0-? |
-| `bush`, `grass`, `forb`, `moss`, `deadwood`, `litter`, `gravel`, `soil`, `sand`, `stone`, `rock`, `water.flow`, `water.stag`, `other` | Mögliche Bodendeckungselemente | Messung | 0-100 % |
-| `cover.sum` | Gesamte Bodendeckung | Messung | 100 % |
-| `canopy` | Höhe der Baumkrone | Messung | 0-? m |
-| `grass.height` | Höhe der Gräser | Messung | 0-? cm |
-| `forb.height` | Höhe der Kräuter | Messung | 0-? cm |
-| `path`, `grazing`, `flooded` | An-/Abwesenheit von Pfad, Beweidung und Überflutung | Messung | 0/1 (nein/ja) |
-| `heterogeneity` | Heterogenität der Fläche | Messung |0-3 |
-| `Alnus.i`-`Unid.bush` | Vorkommen bestimmter Sträucher | Messung | 0-100 % |
-| `bush.cover.sum` | Gesamte Strauchbestand | Messung | 0/100 % |
-| `Alnus.i.c`-`Unid.tree.c` | Vorkommen bestimmter Bäume | Messung | 0-100 % |
-| `tree.cover.sum` | Gesamter Baumbestand | Messung | 0/100 % |
-| `habitat.type` | Lebensraum | Messung | alluvial, forest, rhone, riverbed, steppe |
+540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche.
+
+Die Spalten, die wir heute brauchen:
+
+| Spalte | Bedeutung |
+|---|---|
+| `plot` | Nummer der Fläche |
+| `quarter` | Quadrant (SW, NW, NE, SE) oder die ganze Fläche (`tot`) |
+| `habitat.type` | Lebensraum: alluvial (Aue), steppe, forest (Wald), rhone, riverbed (Flussbett) |
+| `observ1` bis `observ4` | wer beim Besuch 1 bis 4 gezählt hat (leer: nicht besucht) |
+| `OedGer1` … `PlaAlb4` | Anzahl Heuschrecken pro Art und Besuch |
+| `grass`, `forb`, `soil`, … | Bodenbedeckung in % |
+
+```{r}
+head(roh24[, c("plot", "quarter", "habitat.type", "OedGer1", "OedGer2", "OedGer3", "OedGer4")])
+```
 
 ::: {.callout-tip}
 ## F1
-Schauen Sie sich die rohen Daten an. Was fällt Ihnen auf? Was bedeuten die `NA` Einträge?
+Schauen Sie sich die Rohdaten an, zum Beispiel mit `View(roh24)`. Was ist **eine Zeile**? Was bedeuten die `NA`?
 :::
 
-# 2 · Daten aufbereiten
-## 2.1) Reduzieren der Beobachtungen - jede Fläche ein Mal
-Wir schauen uns hier nur die totalen Beobachtungen an (`roh24$quarter == "tot"`) und schliessen die Flächen aus, die nicht besucht worden sind 
+# 2 · Eine Zeile pro Fläche
+
+Wir behalten nur die ganzen Flächen (`tot`), die auch besucht wurden.
 
 ```{r}
+tot24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ]
+nrow(tot24)   # Anzahl besuchte Flächen
 
-# Wir wählen alle Zeilen im Datenset aus, die totale Werten enthalten und bei denen kein NA in der observ1 Spalte steht
-tot_noNA24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ] 
-
-# Übersicht der Daten mit ausgewählten Spalten als Beispiel
-head(tot_noNA24[, c("plot", "quarter", "habitat.type", "OedCae1", "OedCae2", "OedCae3", "OedCae4")])
+# Lebensräume mit deutschen Namen
+tot24$habitat.type <- factor(tot24$habitat.type,
+                             levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
+                             labels = c("Aue", "Steppe", "Wald", "Rhone", "Flussbett"))
+table(tot24$habitat.type)
 ```
 
-
-## 2.2) Prüfen der Daten
-Beim Datenerfassen können sich manchmal Fehler einschleichen, deshalb ist es immer eine gute Idee, zu prüfen ob die eingegebenen Werte sinnvoll sind.
-
-### 2.2.1) Bedeckung
-Gewisse Beobachtungen (`cover.sum`, `bush.cover.sum`, `tree.cover.sum`) sollten jeweils 0 oder 100 sein. Wir prüfen, ob das auch so ist.
+Beim Erfassen schleichen sich Fehler ein. Darum **prüfen** wir, bevor wir plotten. Die Summe der Bodenbedeckung (`cover.sum`) sollte 100 % sein, die Summe des Strauchbestands (`bush.cover.sum`) 0 oder 100 %.
 
 ```{r}
-# Bodenbedeckung
-table(tot_noNA24$cover.sum)  
-
-# Strauchbestand
-table(tot_noNA24$bush.cover.sum)  
-
-# Baumbestand
-table(tot_noNA24$tree.cover.sum)
-
+table(tot24$cover.sum)
+table(tot24$bush.cover.sum)
 ```
+
 ::: {.callout-tip}
 ## F2
-- Was zeigt uns `table`?
-- Sind alle Einträge im Datenset sinnvoll? Wieso?
-- Wie würden sie mit Einträgen umgehen, die nicht sinnvoll sind?
+Was zeigt `table`? Sind alle Einträge sinnvoll? Was würden Sie mit den Flächen machen, bei denen etwas nicht stimmt?
 :::
 
-Hier schliessen wir die Strauch- und Bauminformationen aus, die nicht 0 oder 100 % sind, da wir nicht eindeutigen sagen können was der Fehler ist. Wurde eine Art nicht erfasst? Wurde der Auftrag der Deckungsschätzung missverstanden? Bei Zweifel ist es besser Daten auszuschliessen anstatt sie falsch zu "korrigieren".
+# 3 · Von breit zu lang
+
+Jetzt hat jeder Besuch seine eigene Spalte, und jede Art auch. Für ggplot ist es einfacher, wenn jede **Beobachtung** eine eigene **Zeile** hat. Das heisst **lange** Tabelle. `pivot_longer` aus tidyr macht aus Spalten Zeilen.
+
+**Schritt a: eine Zeile pro Besuch.** Aus `OedGer1` … `OedGer4` wird eine Spalte `OedGer` und eine neue Spalte `Zeitpunkt` (1 bis 4).
 
 ```{r}
-# Strauchbestand korrigieren
-tot_cleancover24 <- tot_noNA24
+long24 <- pivot_longer(tot24,
+  cols = temp1:ArgBru4,                  # alle Spalten, die es pro Besuch gibt
+  names_to = c(".value", "Zeitpunkt"),   # Name ohne Zahl, und die Zahl als "Zeitpunkt"
+  names_pattern = "(.*?)(\\d+)$")        # trennt z. B. "OedGer3" in "OedGer" und "3"
 
-tot_cleancover24[tot_cleancover24$bush.cover.sum == 50, # Zeilen mit unpassender cover Angabe
-           c("Alnus.i", "Amelanchier.o", "Arctostaphylos.u", "Berberis.v", "Betula.p", "Cornus.s", "Corylus.a", "Cotoneaster.sp", "Crataegus.m", "Hippophae.r", "Juniperus.c", "Ligustrum.v", "Lonicera.x", "Pinus.s", "Populus.a", "Populus.n", "Populus.t", "Prunus.m", "Quercus.p", "Rosa.sp", "Rubus.sp", "Salix.sp", "Sorbus.a", "Viburnum.l", "Unid.bush", "bush.cover.sum")] <- NA # Entfernen der unpassenden Angaben
-
-# Baumbestand korrigieren
-tot_cleancover24[tot_cleancover24$tree.cover.sum == 50, # Zeilen mit unpassender cover Angabe
-           c("Alnus.i.c", "Amelanchier.o.c", "Arctostaphylos.u.c", "Berberis.v.c", "Betula.p.c", "Cornus.s.c", "Corylus.a.c", "Cotoneaster.sp.c", "Crataegus.m.c", "Hippophae.r.c", "Juniperus.c.1", "Ligustrum.v.c", "Lonicera.x.c", "Pinus.s.c", "Populus.a.c", "Populus.n.c", "Populus.t.c", "Prunus.m.c", "Quercus.p.c", "Rosa.sp.c", "Rubus.sp.c", "Salix.sp.c", "Sorbus.a.c", "Viburnum.l.c", "Unid.tree.c", "tree.cover.sum")] <- NA # Entfernen der unpassenden Angaben
-
+long24 <- long24[!is.na(long24$observ), ]   # nicht besuchte Zeitpunkte weglassen
+long24$Tageszeit <- ifelse(long24$Zeitpunkt %in% c("1", "3"), "Morgen", "Nachmittag")
+dim(long24)
 ```
 
-# 3 · Tabelle transformieren
-Bevor wir weitermachen, wäre es praktisch unseren Datensatz ein wenig umzugestalten. Zum Beispiel haben wir momentan Messungen von vier verschiedenen Zeitpunkten. Hier wäre es praktische für jeden Zeitpunkt eine separate Zeile zu haben, anstatt die Infromation in verschiedenen Spalten zu speichern. Separate Zeilen helfen uns besser zu filtern und einfacher zu plotten. Dafür transformieren wir unseren Datensatz in ein "langes" Format.
+**Schritt b: eine Zeile pro Art.** Aus den fünf Spalten `OedGer` … `PlaAlb` wird eine Spalte `Heuschrecken_Art` und eine Spalte `Anz_Beobachtungen`.
 
 ```{r}
+extralong24 <- pivot_longer(long24,
+  cols = OedGer:PlaAlb,                  # die fünf Arten
+  names_to = "Heuschrecken_Art",         # neue Spalte: welche Art
+  values_to = "Anz_Beobachtungen")       # neue Spalte: wie viele
 
-long24 <- tot_cleancover24 %>% 
-  tidyr::pivot_longer(
-    cols = `temp1`:`ArgBru4`, # die Spalten die wir nach Zeitpunkt aufteilen wollen
-    names_to = c(".value", "Zeitpunkt"), # wir kreieren eine neue Spalte namens "Zeitpunkt" und pro Variable halten wir die Werte fest die vorher in Spalten `temp1`:`ArgBru4` waren
-    names_pattern = "(.*?)(\\d+)$" # wir isolieren den Zeitpunk (1, 2, 3, 4) aus den Spaltennamen 
-)
+# ausgeschriebene Artnamen
+extralong24$Heuschrecken_Art <- factor(extralong24$Heuschrecken_Art,
+  levels = c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb"),
+  labels = c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens",
+             "Sphingonotus caerulans", "Platycleis albopunctata"))
 
-```
-
-Nun können wir auch die Zeitpunkte aus dem Datensatz streichen, an denen die plots nicht besucht wurden und zwischen Vormittags- und Nachmittagsbeobachtungen unterscheiden
-```{r}
-# Ausschliessen von Zeilen in denen die Beobachtungsspalte nicht ausgefüllt wurde
-clean_long24 <- long24[!is.na(long24$observ),]
-
-# Kodieren der Zeitpunkte als Morgen und Nachmittag
-clean_long24[clean_long24$Zeitpunkt %in% c("1","3"), "Tageszeit"] <- "Morgen"
-clean_long24[clean_long24$Zeitpunkt %in% c("2","4"), "Tageszeit"] <- "Nachmittag"
-
-head(clean_long24[, c("plot", "quarter", "habitat.type", "Zeitpunkt", "Tageszeit", "OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb")])
-
-```
-
-Um besser vergleichen zu können, wie die gemessenen Umweltbedingungen das Vorkommen der verschiedenen Heuschreckenarten beeinflussen, transformieren wir die Heuschreckenbeobachtungen ebenfalls in ein "langes" Format. So hat jede Heuschreckenart eine Zeile pro Fläche und Beobachtungspunkt.
-```{r}
-extralong24 <- clean_long24 %>% 
-  tidyr::pivot_longer(
-    cols = `OedGer`:`PlaAlb`, # die Heuschreckenarten, die wir in eine einzelne Spalte packen wollen
-    names_to = "Heuschrecken_Art", # wir kreieren eine neue Spalte namens "Heuschrecken_Art"
-    values_to = "Anz_Beobachtungen" # wir kreieren eine neue Spalte namens "Anz_Beobachtungen" und halten dort die Werte fest, die vorher in Spalten `OedGer`:`PlaAlb` enthalten waren
-)
-
-head(extralong24[, c("plot", "quarter", "habitat.type", "Zeitpunkt", "Tageszeit", "Heuschrecken_Art", "Anz_Beobachtungen")])
+head(extralong24[, c("plot", "habitat.type", "Zeitpunkt", "Tageszeit",
+                     "Heuschrecken_Art", "Anz_Beobachtungen")])
 dim(extralong24)
-
 ```
+
 ::: {.callout-tip}
 ## F3
-Vergleichen Sie die Struktur von `extralong24` mit `roh24`. Was fällt Ihnen auf bezüglich:
-
-- Format 
-- Anz. Zeilen und Spalten
+Vergleichen Sie `extralong24` mit `roh24`: Wie viele Zeilen und Spalten? Was ist jetzt **eine Zeile**?
 :::
 
-## 3.1) Export der Daten
-Den aufbereiteten Datensatz können wir nun exportieren um nächstes Mal direkt mit dem richtigen Format loslegen zu können
+Die fertige Tabelle speichern wir für nächste Woche. Die Rohdaten bleiben unverändert.
+
 ```{r}
-
-write.csv(extralong24,
-          file = "data/rottensand_clean_long_2024.csv")
-
+write.csv(extralong24, "data/rottensand_clean_long_2024.csv", row.names = FALSE)
 ```
 
-# 4 · Plots, plots, plots
-Nun können wir die Daten erkunden und mit verschiedenen Graphen rumspielen. Hier sind ein paar Möglichkeiten, um den Datensatz zu untersuchen.
+# 4 · Eine Abbildung, Schicht für Schicht
 
-Jede ggplot-Abbildung hat drei Teile:
+Eine ggplot-Abbildung besteht aus **Schichten**. Jede Schicht beantwortet eine Frage, und mit `+` kommt die nächste dazu. Jeder Block unten fügt **eine** Zeile hinzu.
 
-1. **Daten:** `ggplot(extralong24, ...)`
-2. **Zuordnung** (`aes`): welche Spalten die Daten für die x-Achse und die y-Achse enthalten
-3. **Geometrie** (`geom_...`): Punkte, Boxen, Linien, Balken,..
+## 4.1 · Daten: Was habe ich?
 
-Die Teile werden mit `+` verbunden. 
-
-## 4.1) Wo wurde welche Heuschreckenart gefunden?
-Wie kann diese Frage am besten beantwortet werden?
-
-Zuerst bereit wir ein paar Hilfestellungen vor. 
-
-Wenn gewisse Elemente mehrmals verwendet werden, ist es einfacher sie als Objekte zu definieren
 ```{r}
-Heuschrecken_Farben <- c("#E3170A", "#900358", "#7272AB", "#7899D4", "#95990A")
-Heuschrecken_Namen <- c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens", "Sphingonotus caerulans", "Platycleis albopunctata")
-Heuschrecken_Kürzel <- c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb")
-
+#| fig-height: 3.5
+#| fig-width: 7.5
+ggplot(extralong24)
 ```
 
-Wir machen den `habitat.type` zu einem Faktor und brauchen die deutschen Namen der Habitattypen
+Ein leeres Bild: ggplot kennt die Tabelle, weiss aber noch nicht, was wohin gehört.
+
+## 4.2 · Zuordnung: Was kommt wohin?
+
+`aes` (aesthetics) sagt, welche **Spalte** auf welche Achse kommt.
+
 ```{r}
-extralong24$habitat.type <- factor(extralong24$habitat.type, 
-                                   levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
-                                   labels = c("Aue", "Steppe", "Wald", "Rhone", "Flussbett"))
+#| fig-height: 3.5
+#| fig-width: 7.5
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen))
 ```
 
-### 4.1.1) Heuschrecken und ihr Vorkkommen pro Habitattyp
-Erster Darstellungsvorschlag
-```{r}
-ggplot(extralong24, # Daten
-       aes(x = habitat.type, # x-Achse
-           y = Anz_Beobachtungen, # y-Achse
-           )) +
-  geom_jitter(aes(col = Heuschrecken_Art)) + # nicht-überlappende Punkte (jitter) eingefärbt nach Heuschreckenart
-  scale_color_manual(name = "Heuschreckenart", # Name der Farbenlegende
-                     values = Heuschrecken_Farben, # Farben
-                     breaks = Heuschrecken_Kürzel, # Reihenfolge der Arten
-                     labels = Heuschrecken_Namen # die vollen Namen der Arten
-                     ) +
-  labs(title = "Vorkommen von Heuschrecken in verschiedenen Habitattypen", # Titel des Graphen
-       x = "Habitattyp", # Titel der x-Achse
-       y = "Anzahl beobachtete Heuschrecken" # Titel der y-Achse
-       )
+## 4.3 · Geometrie: Wie will ich die Daten darstellen?
 
+Jetzt kommen die Punkte. `geom_jitter` schiebt sie ein wenig auseinander, damit sie sich nicht verdecken. Die Farbe ist wieder eine Zuordnung, also in `aes`.
+
+```{r}
+#| fig-height: 3.5
+#| fig-width: 7.5
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5)
+```
+
+## 4.4 · Facetten: Soll ich aufteilen?
+
+Jede Art bekommt ihr eigenes Bild.
+
+```{r}
+#| fig-height: 3.8
+#| fig-width: 10
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1)
+```
+
+## 4.5 · Statistik: Soll etwas berechnet werden?
+
+ggplot kann selbst rechnen: hier den **Mittelwert** pro Lebensraum, als schwarzen Strich.
+
+```{r}
+#| fig-height: 3.8
+#| fig-width: 10
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4)
+```
+
+## 4.6 · Thema: Wie sieht der Rest aus?
+
+Titel, Achsen, Hintergrund. Die Legende brauchen wir nicht mehr, die Namen stehen über den Bildern.
+
+```{r}
+#| fig-height: 3.8
+#| fig-width: 10
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  stat_summary(fun = mean, geom = "crossbar", linewidth = 0.4) +
+  labs(title = "Welche Art lebt wo?", x = "Lebensraum",
+       y = "Heuschrecken pro Flaeche und Besuch") +
+  theme_bw() +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
 ```
 
 ::: {.callout-tip}
 ## F4
-- Was zeigt diese Abbildung? Welche Schlüsse können wir daraus ziehen?
-- Wie könnte man dieselben Daten auf eine andere Art darstellen?
+Welche Art lebt wo? Beschreiben Sie für zwei Arten, in welchem Lebensraum sie am häufigsten sind. Was zeigt die Abbildung nicht?
 :::
 
-Zweiter Darstellungsvorschlag
-```{r}
-ggplot(extralong24, # Daten
-       aes(x = habitat.type, # x-Achse
-           y = Anz_Beobachtungen, # y-Achse
-           )) +
-  geom_boxplot(aes(fill = Heuschrecken_Art)) + # Boxplots (Verteilung der Daten) für jede Art
-  scale_fill_manual(name = "Heuschreckenart", # Name der Farbenlegende
-                     values = Heuschrecken_Farben, # Farben
-                     breaks = Heuschrecken_Kürzel, # Reihenfolge der Arten
-                     labels = Heuschrecken_Namen # die vollen Namen der Arten
-                     ) +
-  labs(title = "Vorkommen von Heuschrecken in verschiedenen Habitattypen", # Titel des Graphen
-       x = "Habitattyp", # Titel der x-Achse
-       y = "Anzahl beobachtete Heuschrecken" # Titel der y-Achse
-       ) +
-  theme_classic() # Thema mit weissem Hintergrund ohne Raster
-
-```
-
-Dritter Darstellungsvorschlag
-```{r}
-ggplot(extralong24, # Daten
-       aes(x = habitat.type, # x-Achse
-           y = Anz_Beobachtungen, # y-Achse
-           )) +
-  geom_jitter(aes(col = Heuschrecken_Art), # nicht-überlappende Punkte (jitter) eingefärbt nach Heuschreckenart
-              alpha = 0.3 # leicht transparente Punkte
-              ) + 
-    geom_violin(fill = "transparent") +
-  stat_summary(fun = mean, # ggplot berechnet den Mittelwert pro Art pro Habitat
-               geom = "crossbar", # der Mittelwert wird als Linie dargestellt
-               linewidth = 0.4) +
-  scale_color_manual(name = "Heuschreckenart", # Name der Farbenlegende
-                     values = Heuschrecken_Farben, # Farben
-                     breaks = Heuschrecken_Kürzel, # Reihenfolge der Arten
-                     labels = Heuschrecken_Namen # die vollen Namen der Arten
-                     ) +
-  facet_wrap(~Heuschrecken_Art, # jede Art bekommt eine separate Facette
-             nrow = 1, # die Facetten werden in einer Reihe dargestellt
-             labeller = labeller(Heuschrecken_Art = c("OedGer" = "Oedipoda germanica", 
-                                                      "CalIta" = "Calliptamus italicus", 
-                                                      "OedCae" = "Oedipoda caerulescens", 
-                                                      "SphCae" = "Sphingonotus caerulans", 
-                                                      "PlaAlb" = "Platycleis albopunctata"))) +
-  labs(title = "Vorkommen von Heuschrecken in verschiedenen Habitattypen", # Titel des Graphen
-       x = "Habitattyp", # Titel der x-Achse
-       y = "Anzahl beobachtete Heuschrecken" # Titel der y-Achse
-       ) +
-  theme_bw() + # Thema mit weissem Hintergrund und grauem Achsenmuster
-  theme(legend.position = "none", # Legende für Farben ist nicht mehr nötig, weil wir die Facettennamen haben
-        axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1)) # rotieren der Habitattypnamen
-
-```
-::: {.callout-tip}
-## F5
-Vergleichen Sie die verschiedenen Darstellungsvorschläge. 
-
-- Wie unterscheiden sie sich?
-- Können Sie sich Vor- un Nachteile der verschiedenen Plots vorstellen?
-- In welcher Darstellung ist die Verteilung der erhobenen Daten am besten erkennbar?
-:::
-
-## 4.2) Zusätzliche Graphen
-Unser Datensatz enthält viele Informationen. Es gibt also viele andere Aspekte, die erkundet werden können. Hier ein paar weitere Beispiele. 
-
-### 4.2.1) Habitattypen und ihre Häufigkeit 
-
-```{r}
-Habitat_Farben <- c(Aue = "#C7D66D", Steppe = "#e5a50a", Wald = "#1e8449", Rhone = "#5dade2", Flussbett = "#BCC1BA")
-
-ggplot(extralong24[, c("Heuschrecken_Art", "habitat.type", "Anz_Beobachtungen")], # nur die relevantne Spalten ausgewählt
-       aes(x = Heuschrecken_Art,
-           y = Anz_Beobachtungen)) +
-  geom_col(aes(fill = habitat.type,
-               col = habitat.type),
-           position = "fill") +
-  scale_fill_manual(name = "Habitattyp", # Name der Farbenlegende
-                     values = Habitat_Farben, # Farben
-                     ) +
-  scale_color_manual(name = "Habitattyp", # Name der Farbenlegende
-                     values = Habitat_Farben, # Farben
-                     ) +
-  scale_x_discrete(
-    breaks = Heuschrecken_Kürzel,
-    labels = Heuschrecken_Namen # Artnamen ausgeschrieben
-  ) +
-  labs(title = "Habitathäufigkeit", # Titel des Graphen
-       x = "Heuschreckenart", # Titel der x-Achse
-       y = "Häufigkeit" # Titel der y-Achse
-       ) +
-  theme_classic() +
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.5)) # rotieren der Artnamen
-
-
-```
-
-### 4.2.2) Beziehung zwischen der Bodenbedeckung und dem Vorkommen von Heuschrecken
-```{r}
-
-ggplot(extralong24, # Daten
-       aes(x = Xcoo, # x-Achse
-           y = Ycoo) # y-Achse
-       ) +
-  geom_point(aes(col = habitat.type), # Punkte nach Habitattyp eingefärbt
-             size = 5 # Punktgrösse
-             ) +
-  scale_color_manual(name = "Habitattyp", # Name der Farbenlegende
-                     values = Habitat_Farben, # Farben
-                     ) +
-  labs(title = "Verteilung der Habitattypen", # Titel des Graphen
-       ) +
-  theme_void() # Thema ohne Achsen oder Raster
-```
-
-## 4.3) Nun sind Sie dran
+# 5 · Ihre Abbildung
 
 ::: {.callout-tip}
-## F6 · Erstellen Sie Ihre eigene Abbildung
+## F5 · Ihre eigene Abbildung
 
-Nehmen Sie den Code aus Schritt 4 und probieren Sie Ihre eigene Darstellung zu machen:
+Kopieren Sie den letzten Block aus Teil 4 und ändern Sie **eine Schicht nach der anderen**:
 
-1. Wählen Sie Ihre y-Achse (z.B. `Anz_Beobachtungen`)
-2. Wählen Sie Ihre x-Achse (z.B. `Tageszeit`, `forb.height` (Staudenhöhe), `grass` (Grasbedeckung der Fläche), `Liz` (Echsen)
-3. Spielen Sie mit dem Plottyp herum (Punkte, Boxplots, Violinen,...)
-4. Fügen Sie einen Titel hinzu; Bonuspunkte wenn der Titel etwas über das beobachtete Muster aussagt 
-5. Experimentieren Sie mit `facet_wrap`, Legenden, Themen, etc.
-
-Kopieren Sie dafür Code von oben und kombinieren Sie Elemente, die Ihnen gefallen haben.
-
+1. Eine andere x-Achse, z. B. `Tageszeit`, `grass` (Grasbedeckung in %) oder `forb.height` (Höhe der Kräuter).
+2. Eine andere Geometrie, z. B. `geom_boxplot()` oder `geom_violin()` statt `geom_jitter()`.
+3. Einen Titel, der sagt, was man sieht.
+4. Ein anderes Thema, z. B. `theme_minimal()` oder `theme_classic()`.
 :::
 
 ```{r}
 
 ```
-
----
 
 ::: {.callout-note}
 ## Warum nicht Excel?
-- Jeder Schritt steht im Code: Wer Ihr Notebook laufen lässt, bekommt **dieselbe** Abbildung. Das macht Ihre Arbeit **reproduzierbar**
+- Jeder Schritt steht im Code: Wer Ihr Notebook laufen lässt, bekommt **dieselbe** Abbildung. Das macht Ihre Arbeit **reproduzierbar**.
 - Ein Wort ändern (`facet_wrap`, `colour`, `geom_violin`) statt jedes Diagramm neu zu klicken.
 :::
 
----
-
-*Daten: Feldpraktikum Conservation Biology, Universität Bern (Rottensand 2019 und 2024), mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.*
+*Daten: Feldpraktikum Conservation Biology, Universität Bern (Rottensand 2024), mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.*
