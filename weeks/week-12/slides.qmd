@@ -422,6 +422,16 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 
 Excel *kann* plotten. Aber nur das Skript ist **reproduzierbar**.
 
+## Inspiration
+
+Schauen, was andere gemacht haben, und den Code auf die eigene Tabelle anpassen:
+
+- [R Graph Gallery](https://r-graph-gallery.com/): Hunderte Abbildungen, jede mit Code. Zum Start: [ggplot2-Seite](https://r-graph-gallery.com/ggplot2-package.html).
+- [R Charts](https://r-charts.com/): nach Art der Abbildung sortiert, mit Code.
+- [ggplot2 Cheatsheet](https://rstudio.github.io/cheatsheets/html/data-visualization.html): alle Geometrien auf einer Seite.
+- [R for Data Science, Kapitel Visualisierung](https://r4ds.hadley.nz/data-visualize.html): die Grundidee ausführlich erklärt (englisch).
+- [ggplot2 Referenz](https://ggplot2.tidyverse.org/reference/): jede Funktion mit Beispielen.
+
 # Abschluss
 
 ## Notebook (~50 min)

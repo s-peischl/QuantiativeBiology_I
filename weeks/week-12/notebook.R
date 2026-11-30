@@ -309,6 +309,15 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 # 6 - Ihre Abbildung
 # ===========================================================================
 #
+# Inspiration
+# Bevor Sie loslegen: schauen Sie, was andere gemacht haben. Den Code dort koennen Sie kopieren und auf unsere Tabelle anpassen.
+#
+# - R Graph Gallery (https://r-graph-gallery.com/): Hunderte Abbildungen, jede mit Code. Zum Start: ggplot2-Seite (https://r-graph-gallery.com/ggplot2-package.html).
+# - R Charts (https://r-charts.com/): nach Art der Abbildung sortiert, mit Code.
+# - ggplot2 Cheatsheet (https://rstudio.github.io/cheatsheets/html/data-visualization.html): alle Geometrien auf einer Seite.
+# - R for Data Science, Kapitel Visualisierung (https://r4ds.hadley.nz/data-visualize.html): die Grundidee ausfuehrlich erklaert (englisch).
+# - ggplot2 Referenz (https://ggplot2.tidyverse.org/reference/): jede Funktion mit Beispielen.
+#
 # F6 - Ihre eigene Abbildung
 #
 # Kopieren Sie den letzten Block aus Teil 5 und aendern Sie eine Schicht nach der anderen:
