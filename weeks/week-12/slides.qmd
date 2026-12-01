@@ -94,15 +94,23 @@ Rottensand liegt zwischen der Rhône und dem Föhrenwald:
 - **Steppe**: trocken, offener Boden, Gras und Kräuter,
 - **Wald**: Föhren, Schatten, Streu.
 
-Ein Raster aus **10 × 10 m** Flächen liegt über dem ganzen Gebiet. Jede Fläche hat eine Nummer.
+Ein Raster aus **5 × 5 m** Flächen liegt über dem ganzen Gebiet. Jede Fläche hat eine Nummer.
 
 ## Was gezählt wurde
 
 Feldpraktikum der Universität Bern, Juli **2024**:
 
-- Jede Fläche wird an einem Tag **viermal** besucht, morgens und nachmittags. Gezählt werden Heuschrecken, dazu Eidechsen, Gottesanbeterinnen und Wespenspinnen.
+- Jede Fläche wird an vier Tagen **je einmal** besucht, zweimal morgens und zweimal nachmittags. Gezählt werden Heuschrecken, dazu Eidechsen, Gottesanbeterinnen und Wespenspinnen.
 - Bei jedem Besuch notiert: Temperatur, Zeit, Wind, Wolken, wer gezählt hat.
 - Einmal pro Fläche kartiert: Wie viel Prozent sind Gras, Kraut, offener Boden, Kies, Stein, Streu?
+
+## So wurde gezählt
+
+![](../../pics/rottensand/stichprobenplan.png){fig-alt="Grafik: Luftbild mit Raster der Flächen; eine Fläche von 5 mal 5 m mit vier Quadranten A bis D; pro Fläche eine Vegetationsaufnahme und vier Besuche, zweimal morgens und zweimal nachmittags; alles kommt in eine grosse Tabelle mit Zeilen A, B, C, D und tot" style="max-height:530px"}
+
+::: aside
+Grafik: Emma Ochsner · Luftbild swisstopo
+:::
 
 ## Fünf Arten
 

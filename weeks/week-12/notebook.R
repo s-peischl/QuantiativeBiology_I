@@ -3,7 +3,9 @@
 # In RStudio: Working Directory = weeks/week-12, dann Zeile fuer Zeile ausfuehren.
 # Quarto: notebook.qmd. Knit ohne Quarto: notebook.Rmd.
 
-# Im Feldpraktikum Naturschutzbiologie haben Studierende der Universitaet Bern im Juli 2024 in Rottensand (Pfynwald, Wallis) Heuschrecken gezaehlt. Jede Flaeche (10 x 10 m) wurde an einem Tag viermal besucht. Notiert wurden die Heuschrecken und die Flaeche: Bodenbedeckung, Wetter, Lebensraum.
+# Im Feldpraktikum Naturschutzbiologie haben Studierende der Universitaet Bern im Juli 2024 in Rottensand (Pfynwald, Wallis) Heuschrecken gezaehlt. Jede Flaeche (5 x 5 m) wurde an vier Tagen je einmal besucht. Notiert wurden die Heuschrecken und die Flaeche: Bodenbedeckung, Wetter, Lebensraum.
+#
+# Abbildung (../../pics/rottensand/stichprobenplan.png): So wurde gezaehlt: Raster ueber dem Gebiet, jede Flaeche mit vier Quadranten A bis D, eine Vegetationsaufnahme und vier Besuche pro Flaeche. Grafik: Emma Ochsner; Luftbild swisstopo.
 #
 # Die Frage: Welche Heuschreckenart lebt wo?
 #
@@ -92,7 +94,7 @@ dim(roh24)    # Anzahl Zeilen und Spalten
 #
 # View(roh24) (oder ein Klick auf roh24 im Fenster Environment) oeffnet die Tabelle wie in Excel. Anschauen ja, aendern nein.
 #
-# 540 Zeilen und 136 Spalten. Jede Flaeche (plot) kommt fuenfmal vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (quarter == "tot"). Alles, was bei jedem Besuch gemessen wurde, steht in vier Spalten: OedGer1, OedGer2, OedGer3, OedGer4 fuer die vier Besuche.
+# 540 Zeilen und 136 Spalten. Jede Flaeche (plot) kommt fuenfmal vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (quarter == "tot"). Alles, was bei jedem Besuch gemessen wurde, steht in vier Spalten: OedGer1, OedGer2, OedGer3, OedGer4 fuer die vier Besuche. Falls Ihr output nicht so aussieht, versuchen Sie die Daten mit read.csv("data/rottensand_2024.csv", sep = ";") einzulesen.
 #
 # Die Spalten, die wir heute brauchen:
 #
@@ -327,12 +329,13 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 # 3. Einen Titel, der sagt, was man sieht.
 # 4. Ein anderes Thema, z. B. theme_minimal() oder theme_classic().
 #
-
+# Hier Code einsetzen:
 
 #
 # Warum nicht Excel?
 # - Jeder Schritt steht im Code: Wer Ihr Notebook laufen laesst, bekommt dieselbe Abbildung. Das macht Ihre Arbeit reproduzierbar.
 # - Ein Wort aendern (facet_wrap, colour, geom_violin) statt jedes Diagramm neu zu klicken.
+# - Daten einfach und mit wenig Aufwand transformieren. 
 #
 # Daten: Feldpraktikum Conservation Biology, Universitaet Bern (Rottensand 2024), mit freundlicher Genehmigung. Die Kuerzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.
 #

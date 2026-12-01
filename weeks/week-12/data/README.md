@@ -1,7 +1,7 @@
 # Rottensand grasshopper counts, 2019 and 2024 (weeks 12–13)
 
 Field course *Conservation Biology*, University of Bern. Rottensand
-(Pfynwald, Valais): a grid of 10 × 10 m plots between the Rhône and the
+(Pfynwald, Valais): a grid of 5 × 5 m plots between the Rhône and the
 pine forest. Late July 2019 and late July 2024, every plot visited four
 times; grasshoppers and praying mantises counted (2024 also lizards and
 wasp spiders); habitat cover mapped once per plot.

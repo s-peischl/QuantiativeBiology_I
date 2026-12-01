@@ -21,7 +21,7 @@ Der Block ist geplant; Folien und Notebooks erscheinen hier, sobald sie frei geg
 **Gemeinschaften und Reproduzierbarkeit.** Rückkehr zur Ökologie, jetzt mit
 echten Felddaten: Heuschrecken im **Rottensand** (Pfynwald, Wallis). Im
 Feldpraktikum Conservation Biology der Universität Bern wurden 2019 und 2024
-dieselben 10 × 10 m Plots je viermal besucht. Dazu ist jeder Plot kartiert:
+dieselben 5 × 5 m Plots je viermal besucht. Dazu ist jeder Plot kartiert:
 Gras, Kraut, offener Boden, Kies, Stein, Bäume.
 
 Der Engpass ist nicht das Modell. Zwei Dateien, eine Frage, eine

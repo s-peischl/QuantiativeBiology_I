@@ -255,7 +255,7 @@ Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand*
 **Materialien:** folgt
 
 - **Sitzung:** ~35 min Vorlesung + ~55 min Notebook
-- Rottensand 2024: Aue, Steppe, Wald; ein Raster aus 10 × 10 m Flächen, vier Besuche
+- Rottensand 2024: Aue, Steppe, Wald; ein Raster aus 5 × 5 m Flächen, vier Besuche
 - Was ist eine Zeile? Rohdatei (Quadranten und ganze Flächen) gegen die fertige Tabelle
 - Prüfen, ohne die Rohdaten zu ändern (echte Fehler)
 - Breit zu lang mit `pivot_longer`: eine Zeile pro Fläche, Besuch und Art

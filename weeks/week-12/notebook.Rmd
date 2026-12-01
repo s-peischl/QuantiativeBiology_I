@@ -20,7 +20,9 @@ th, td { padding: 0.4em 1.2em !important; border: 1px solid #ccc; }
 blockquote { font-size: 1em; border-left: 4px solid #2c7fb8; background: #f2f8fc; padding: 0.6em 1em; }
 </style>
 
-Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Jede Fläche (10 × 10 m) wurde an einem Tag **viermal** besucht. Notiert wurden die Heuschrecken und die Fläche: Bodenbedeckung, Wetter, Lebensraum.
+Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Jede Fläche (5 × 5 m) wurde an vier Tagen **je einmal** besucht. Notiert wurden die Heuschrecken und die Fläche: Bodenbedeckung, Wetter, Lebensraum.
+
+![So wurde gezählt: Raster über dem Gebiet, jede Fläche mit vier Quadranten A bis D, eine Vegetationsaufnahme und vier Besuche pro Fläche. Grafik: Emma Ochsner; Luftbild swisstopo.](../../pics/rottensand/stichprobenplan.png){width=100%}
 
 **Die Frage:** Welche Heuschreckenart lebt **wo**?
 
@@ -113,7 +115,7 @@ dim(roh24)    # Anzahl Zeilen und Spalten
 
 `View(roh24)` (oder ein Klick auf `roh24` im Fenster Environment) öffnet die Tabelle wie in Excel. Anschauen ja, ändern nein.
 
-540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche.
+540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche. Falls Ihr output nicht so aussieht, versuchen Sie die Daten mit `read.csv("data/rottensand_2024.csv", sep = ";")` einzulesen.
 
 Die Spalten, die wir heute brauchen:
 
@@ -361,6 +363,7 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 > 4. Ein anderes Thema, z. B. `theme_minimal()` oder `theme_classic()`.
 
 ```{r}
+# Hier Code einsetzen:
 
 ```
 
@@ -368,5 +371,6 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 >
 > - Jeder Schritt steht im Code: Wer Ihr Notebook laufen lässt, bekommt **dieselbe** Abbildung. Das macht Ihre Arbeit **reproduzierbar**.
 > - Ein Wort ändern (`facet_wrap`, `colour`, `geom_violin`) statt jedes Diagramm neu zu klicken.
+> - Daten einfach und mit wenig Aufwand transformieren.
 
 *Daten: Feldpraktikum Conservation Biology, Universität Bern (Rottensand 2024), mit freundlicher Genehmigung. Die Kürzel der Beobachterinnen und Beobachter sind durch Teamcodes ersetzt.*

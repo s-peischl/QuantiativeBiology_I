@@ -20,6 +20,8 @@ execute:
 
 Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Jede Fläche (5 × 5 m) wurde an vier Tagen **je einmal** besucht. Notiert wurden die Heuschrecken und die Fläche: Bodenbedeckung, Wetter, Lebensraum.
 
+![So wurde gezählt: Raster über dem Gebiet, jede Fläche mit vier Quadranten A bis D, eine Vegetationsaufnahme und vier Besuche pro Fläche. Grafik: Emma Ochsner; Luftbild swisstopo.](../../pics/rottensand/stichprobenplan.png){width=100%}
+
 **Die Frage:** Welche Heuschreckenart lebt **wo**?
 
 Dafür bringen wir die Tabelle in eine Form, mit der **ggplot2** in wenigen Zeilen eine Abbildung macht.
@@ -113,7 +115,7 @@ dim(roh24)    # Anzahl Zeilen und Spalten
 
 `View(roh24)` (oder ein Klick auf `roh24` im Fenster Environment) öffnet die Tabelle wie in Excel. Anschauen ja, ändern nein.
 
-540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche. Falls Ihr output nicht so aussieht, versuchen Sie die Daten mit `, sep = ;"` reinzulesen.
+540 Zeilen und 136 Spalten. Jede Fläche (`plot`) kommt **fünfmal** vor: in vier Quadranten (A, B, C, D) und einmal als Ganzes (`quarter == "tot"`). Alles, was bei jedem Besuch gemessen wurde, steht in **vier** Spalten: `OedGer1`, `OedGer2`, `OedGer3`, `OedGer4` für die vier Besuche. Falls Ihr output nicht so aussieht, versuchen Sie die Daten mit `read.csv("data/rottensand_2024.csv", sep = ";")` einzulesen.
 
 Die Spalten, die wir heute brauchen:
 

@@ -235,7 +235,7 @@ gut
 
 Speichern mit `ggsave`:
 
-```{r}
+```{r, eval=FALSE}
 ggsave("steppe.png", gut, width = 8, height = 4)
 ```
 

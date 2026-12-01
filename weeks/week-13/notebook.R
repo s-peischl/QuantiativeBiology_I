@@ -205,7 +205,7 @@ gut
 #
 # Speichern mit ggsave:
 #
-ggsave("steppe.png", gut, width = 8, height = 4)
+# ggsave("steppe.png", gut, width = 8, height = 4)
 
 #
 # F6
