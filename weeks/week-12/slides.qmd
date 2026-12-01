@@ -52,6 +52,23 @@ mini <- data.frame(Flaeche = 1:6,
                    Gras = c(10, 20, 60, 50, 30, 20), Anzahl = c(2, 4, 9, 7, 1, 0))
 ```
 
+## Abschlussevaluation
+
+::::: columns
+::: {.column width="40%"}
+![](../../pics/evaluation/qr_abschlussevaluation.png){fig-alt="QR-Code zur Abschlussevaluation" style="max-height:360px"}
+:::
+::: {.column width="60%"}
+Bitte füllen Sie **jetzt** die Abschlussevaluation des Kurses aus.
+
+Ihre Rückmeldung hilft uns, den Kurs für das nächste Jahr zu verbessern.
+
+QR-Code scannen oder:
+
+**[Zur Evaluation](https://scanserveruls.unibe.ch/evasys/online.php?pswd=TJFWQ)**
+:::
+:::::
+
 ## Übersicht
 
 **Woche 12** von 14 · **Do., 3. Dez. 2026, 08:15–10:00**

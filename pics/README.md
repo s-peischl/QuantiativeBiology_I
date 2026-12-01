@@ -217,3 +217,9 @@ Aus Originalartikeln (PDF, zugeschnitten), Zitat zur Lehre mit Quellenangabe auf
 | `kirkpatrick_peischl2013_fig1.png` | Kirkpatrick & Peischl (2013), *Phil. Trans. R. Soc. B* 368: 20120082, Fig. 1 | die Autoren (S. Peischl) | © Royal Society, Zitat |
 | `kirkpatrick_peischl2013_fig4.png` | dieselbe Arbeit, Fig. 4 | die Autoren (S. Peischl) | © Royal Society, Zitat |
 | `waclaw2015_fig3a.png` | Waclaw et al. (2015), *Nature* 525: 261–264, Fig. 3a (Autorenmanuskript, PMC) | die Autoren | © Nature, Zitat |
+
+## Evaluation (`pics/evaluation/`)
+
+| Datei | Hinweis |
+|---|---|
+| `qr_abschlussevaluation.png` | QR-Code zur Abschlussevaluation (evasys, Universität Bern), vom Dozenten geliefert. Woche 12. |
