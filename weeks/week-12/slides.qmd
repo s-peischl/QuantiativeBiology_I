@@ -113,6 +113,25 @@ Rottensand liegt zwischen der Rhône und dem Föhrenwald:
 
 Ein Raster aus **5 × 5 m** Flächen liegt über dem ganzen Gebiet. Jede Fläche hat eine Nummer.
 
+## Das Feldpraktikum
+
+:::: columns
+::: {.column width="50%"}
+![](../../pics/rottensand/feld_kamera.jpg){fig-alt="Eine Hand hält eine Kamera über steinigen Boden mit Pflanzen" style="max-height:250px"}
+:::
+::: {.column width="50%"}
+![](../../pics/rottensand/praktikum_abend.jpg){fig-alt="Studierende des Praktikums sitzen abends gemeinsam am Tisch" style="max-height:250px"}
+:::
+::::
+
+Feldpraktikum *Conservation Biology* der Universität Bern. Im **Juli** wird im Wallis gezählt. Im **Herbst** werten die Studierenden die Daten in **R** aus und schreiben einen Bericht.
+
+Die Tabelle von heute stammt von dort.
+
+::: aside
+Fotos: Feldpraktikum Conservation Biology, Universität Bern
+:::
+
 ## Was gezählt wurde
 
 Feldpraktikum der Universität Bern, Juli **2024**:
@@ -129,6 +148,26 @@ Feldpraktikum der Universität Bern, Juli **2024**:
 
 ::: aside
 Grafik: Emma Ochsner · Luftbild swisstopo
+:::
+
+## Gut getarnt
+
+:::: columns
+::: {.column width="34%"}
+![](../../pics/rottensand/heuschrecke_stein.jpg){fig-alt="Eine graue Heuschrecke, kaum sichtbar auf einem Stein mit Moos" style="max-height:230px"}
+:::
+::: {.column width="33%"}
+![](../../pics/rottensand/heuschrecke_streu.jpg){fig-alt="Eine graubraune Heuschrecke zwischen trockenen Halmen und Streu" style="max-height:230px"}
+:::
+::: {.column width="33%"}
+![](../../pics/rottensand/heuschrecke_schuh.jpg){fig-alt="Eine grüne Heuschrecke sitzt auf einem Wanderschuh" style="max-height:230px"}
+:::
+::::
+
+Finden Sie die Heuschrecke? Auf Stein und Streu sind viele Arten kaum zu sehen. Zählen heisst: langsam gehen, genau hinschauen, und trotzdem manche übersehen.
+
+::: aside
+Fotos: Feldpraktikum Conservation Biology, Universität Bern
 :::
 
 ## Fünf Arten

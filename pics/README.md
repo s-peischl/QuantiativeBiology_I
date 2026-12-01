@@ -185,6 +185,7 @@ Veröffentlichung mit den Daten genehmigt (Nov. 2026).
 | Datei | Hinweis |
 |---|---|
 | `rottensand_overview.jpg` | Luftbild Rottensand mit Plotraster. Luftbild swisstopo; Raster: Feldpraktikum Conservation Biology, Universität Bern. Aus `examples/ConservationBio/Rhône_overview_with_plots_compressed.jpg`, auf 1800 px verkleinert. |
+| `feld_kamera.jpg`, `praktikum_abend.jpg`, `heuschrecke_stein.jpg`, `heuschrecke_streu.jpg`, `heuschrecke_schuh.jpg` | Fotos aus den Praktikumsfolien (`examples/ConservationBio/1. Resource selection 2024_TEMP.pptx` und `2. Habitat selection model 2024.pptx`), auf höchstens 1400 px verkleinert. Feldpraktikum Conservation Biology, Universität Bern. Veröffentlichung inkl. Gruppenfoto vom Dozenten freigegeben (Dez. 2026). |
 | `stichprobenplan.png` | Grafik zum Stichprobenplan (Raster, Quadranten A–D, vier Besuche, grosse Tabelle): Emma Ochsner, für den Kurs. Enthält das Luftbild oben (swisstopo). Rand zugeschnitten, auf 1800 px verkleinert. |
 
 ## Evolutionäre Rettung (`pics/rescue/`, Woche 10)

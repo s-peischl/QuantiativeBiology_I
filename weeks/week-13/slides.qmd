@@ -178,7 +178,14 @@ Vor dem Kombinieren immer fragen: Heissen die Spalten gleich? Ist der Schlüssel
 
 ## Die Frage
 
+:::: columns
+::: {.column width="38%"}
+![](../../pics/rottensand/heuschrecke_stein.jpg){fig-alt="Eine graue Heuschrecke, kaum sichtbar auf einem Stein mit Moos" style="max-height:260px"}
+:::
+::: {.column width="62%"}
 > Leben die Arten **2024** noch dort, wo sie **2019** lebten?
+:::
+::::
 
 Dieselbe Methode, dieselben Flächen, fünf Jahre auseinander. Wir brauchen beide Kombinationen:
 
