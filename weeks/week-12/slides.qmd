@@ -123,7 +123,9 @@ Feldpraktikum der Universität Bern, Juli **2024**:
 
 ## So wurde gezählt
 
+::: {style="text-align:center"}
 ![](../../pics/rottensand/stichprobenplan.png){fig-alt="Grafik: Luftbild mit Raster der Flächen; eine Fläche von 5 mal 5 m mit vier Quadranten A bis D; pro Fläche eine Vegetationsaufnahme und vier Besuche, zweimal morgens und zweimal nachmittags; alles kommt in eine grosse Tabelle mit Zeilen A, B, C, D und tot" style="max-height:530px"}
+:::
 
 ::: aside
 Grafik: Emma Ochsner · Luftbild swisstopo
@@ -143,9 +145,13 @@ Die Ödland- und Sandschrecken sind am Boden gut getarnt. Im Flug zeigen sie bla
 
 ## Die Frage
 
+Das Praktikum beobachtet die Heuschrecken über die Jahre: Welche Arten kommen vor? Nehmen sie zu oder ab? Wovon hängt das ab, von Lebensraum, Vegetation, Räubern, Wetter?
+
+Heute nehmen wir **eine** dieser Fragen:
+
 > Welche Heuschreckenart lebt **wo**?
 
-Dafür brauchen wir zuerst eine Tabelle, mit der man rechnen und plotten kann. Heute ein Jahr, **2024**. Nächste Woche kommt **2019** dazu.
+Dafür brauchen wir zuerst eine Tabelle, mit der man rechnen und plotten kann. Heute ein Jahr, **2024**. Nächste Woche kommt **2019** dazu: Hat sich etwas verändert?
 
 # Daten laden
 
@@ -371,7 +377,9 @@ Ist die x-Achse eine **Zahl** (Gras in %) oder eine **Gruppe** (Lebensraum)? Dan
 
 ## Eine Abbildung ist ein Stapel
 
+::: {style="text-align:center"}
 ![](../../pics/ggplot/ggplot_schichten.png){fig-alt="Grafik: ggplot als Stapel von Schichten, von unten nach oben Daten, Ästhetik, Geometrie, Facetten, Statistik, Koordinaten, Thema, jede mit einer Frage und der passenden Code-Zeile" style="max-height:520px"}
+:::
 
 ::: aside
 Grafik: Emma Ochsner
@@ -436,6 +444,25 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
   theme_bw() + theme(legend.position = "none", axis.text.x = element_text(angle = 90))
 ```
 
+## Dieselben Daten, drei Darstellungen
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 11
+#| out-width: 100%
+ca <- extralong24[extralong24$Heuschrecken_Art == "Calliptamus italicus", ]
+d1 <- ggplot(ca, aes(habitat.type, Anz_Beobachtungen)) + geom_jitter(width = 0.2, alpha = 0.4, colour = "#2166ac") +
+  labs(title = "Punkte (geom_jitter)", x = NULL, y = "Anzahl") + theme_slide()
+d2 <- ggplot(ca, aes(habitat.type, Anz_Beobachtungen)) + geom_boxplot(fill = "#aed6f1") +
+  labs(title = "Boxen (geom_boxplot)", x = NULL, y = NULL) + theme_slide()
+d3 <- ggplot(ca, aes(habitat.type, Anz_Beobachtungen)) + geom_violin(fill = "#aed6f1") +
+  geom_jitter(width = 0.15, alpha = 0.25, size = 0.8) +
+  labs(title = "Violine + Punkte", x = NULL, y = NULL) + theme_slide()
+d1 + d2 + d3
+```
+
+*Calliptamus italicus*, dieselbe Tabelle, nur die **Geometrie** ist anders. Punkte zeigen jede Zählung, Boxen fassen zusammen, die Violine zeigt die Form der Verteilung.
+
 ## Warum nicht Excel?
 
 | | Excel | Skript mit ggplot |
@@ -466,7 +493,7 @@ Schauen, was andere gemacht haben, und den Code auf die eigene Tabelle anpassen:
 1. Die Rohdaten **einlesen** (Code oder Menü) und **prüfen**
 2. Die Tabelle **lang** machen
 3. Die **Grundidee** an der kleinen Tabelle ausprobieren
-4. Die echte Abbildung **Schicht für Schicht** bauen
+4. Die echte Abbildung **Schicht für Schicht** bauen, dann **drei Darstellungen** vergleichen
 5. **Ihre Abbildung:** eine Schicht nach der anderen ändern
 
 ## Nächste Woche: zwei Jahre, viele Bilder

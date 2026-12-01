@@ -24,7 +24,9 @@ Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern i
 
 ![So wurde gezählt: Raster über dem Gebiet, jede Fläche mit vier Quadranten A bis D, eine Vegetationsaufnahme und vier Besuche pro Fläche. Grafik: Emma Ochsner; Luftbild swisstopo.](../../pics/rottensand/stichprobenplan.png){width=100%}
 
-**Die Frage:** Welche Heuschreckenart lebt **wo**?
+**Worum es im Praktikum geht.** Das Praktikum beobachtet die Heuschrecken im Rottensand über die Jahre: Welche Arten kommen vor? Nehmen sie zu oder ab? Wovon hängt das ab, zum Beispiel von Lebensraum, Vegetation, Räubern oder Wetter? Mit diesem Datensatz kann man also viele Fragen stellen.
+
+**Die Frage für heute:** Welche Heuschreckenart lebt **wo**? Nächste Woche kommt 2019 dazu, und wir fragen, ob sich etwas verändert hat.
 
 Dafür bringen wir die Tabelle in eine Form, mit der **ggplot2** in wenigen Zeilen eine Abbildung macht.
 
@@ -341,6 +343,45 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 >
 > Welche Art lebt wo? Beschreiben Sie für zwei Arten, in welchem Lebensraum sie am häufigsten sind. Was zeigt die Abbildung nicht?
 
+## 5.7 · Dieselben Daten, drei Darstellungen
+
+Dieselbe Tabelle kann man auf verschiedene Arten zeigen. Nur die **Geometrie** ändert sich. Hier dreimal dieselben Daten, ohne Facetten.
+
+**Punkte:** jede Zählung ein Punkt.
+
+```{r, fig.height=3.5, fig.width=7.5}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.4) +
+  labs(x = "Lebensraum", y = "Anzahl", colour = "Art")
+```
+
+**Boxen:** pro Art und Lebensraum eine Box. Der Strich in der Box ist der Median, die Box enthält die mittlere Hälfte der Werte.
+
+```{r, fig.height=3.5, fig.width=7.5}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_boxplot(aes(fill = Heuschrecken_Art)) +
+  labs(x = "Lebensraum", y = "Anzahl", fill = "Art") +
+  theme_classic()
+```
+
+**Violine und Punkte:** Die Violine zeigt die **Form** der Verteilung, die Punkte darüber jede Zählung.
+
+```{r, fig.height=3.8, fig.width=10}
+ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
+  geom_violin(fill = "grey90") +
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.3, width = 0.2) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  labs(x = "Lebensraum", y = "Anzahl") +
+  theme_bw() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+```
+
+> **F6**
+>
+> 1. Wie unterscheiden sich die drei Darstellungen?
+> 2. Welche Vor- und Nachteile haben sie? Wo sieht man die einzelnen Zählungen, wo die Zusammenfassung?
+> 3. In welcher Darstellung erkennt man am besten, wie die Zählungen verteilt sind?
+
 # 6 · Ihre Abbildung
 
 > **Inspiration**
@@ -353,9 +394,9 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 > - [R for Data Science, Kapitel Visualisierung](https://r4ds.hadley.nz/data-visualize.html): die Grundidee ausführlich erklärt (englisch).
 > - [ggplot2 Referenz](https://ggplot2.tidyverse.org/reference/): jede Funktion mit Beispielen.
 
-> **F6 · Ihre eigene Abbildung**
+> **F7 · Ihre eigene Abbildung**
 >
-> Kopieren Sie den letzten Block aus Teil 5 und ändern Sie **eine Schicht nach der anderen**:
+> Kopieren Sie einen Block aus Teil 5 und ändern Sie **eine Schicht nach der anderen**:
 >
 > 1. Eine andere x-Achse, z. B. `Tageszeit`, `grass` (Grasbedeckung in %) oder `forb.height` (Höhe der Kräuter).
 > 2. Eine andere Geometrie, z. B. `geom_boxplot()` oder `geom_violin()` statt `geom_jitter()`.
