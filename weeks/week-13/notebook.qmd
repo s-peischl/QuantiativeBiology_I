@@ -18,7 +18,7 @@ execute:
   freeze: false
 ---
 
-Letzte Woche haben Sie die Heuschrecken von **2024** in eine lange Tabelle gebracht und mit ggplot Schicht für Schicht eine Abbildung gebaut. Heute kommt **2019** dazu. Dafür lernen Sie die zwei Arten, Tabellen zu **kombinieren**: untereinander und nebeneinander. Dann ist **Werkstatt**: viele Fragen, viele Abbildungen, und am Schluss Ihre eigene.
+Letzte Woche haben Sie die Heuschrecken von **2024** in eine lange Tabelle gebracht und mit ggplot Schicht für Schicht eine Abbildung gebaut. Heute kommt **2019** dazu. Dafür lernen Sie zuerst an kleinen Beispielen die zwei Arten, Tabellen zu **kombinieren**: untereinander und nebeneinander. Dann wenden Sie beides auf Rottensand an. Dann ist **Werkstatt**: viele Fragen, viele Abbildungen, und am Schluss Ihre eigene.
 
 **Die Frage für heute:** Leben die Arten 2024 noch dort, wo sie 2019 lebten? Und wie zeigt man das so, dass man es auf einen Blick sieht?
 
@@ -27,8 +27,8 @@ Letzte Woche haben Sie die Heuschrecken von **2024** in eine lange Tabelle gebra
 ::: {.callout-important}
 ## Auftrag
 
-1. **Kombinieren an einer kleinen Tabelle** (ca. 10 min): untereinander (`rbind`) und nebeneinander (`merge`).
-2. **Zwei Jahre, eine Tabelle** (ca. 20 min): prüfen, eine Funktion für beide Jahre, dann stapeln und nebeneinanderlegen.
+1. **Tabellen kombinieren: die Idee** (ca. 15 min): untereinander (`rbind`) und nebeneinander (`merge`), an zwei kleinen Beispielen.
+2. **Anwendung: zwei Jahre Rottensand** (ca. 20 min): prüfen, eine Funktion für beide Jahre, dann stapeln und nebeneinanderlegen.
 3. **Werkstatt** (ca. 30 min): sieben Abbildungen. Machen Sie **mindestens vier**. Bei jeder ändern Sie **eine** Schicht.
 4. **Ihre Abbildung** (Rest der Zeit): eine Frage, eine Abbildung, ein Titel, der die Aussage sagt.
 :::
@@ -52,71 +52,108 @@ dim(roh19)
 dim(roh24)
 ```
 
-# 1 · Kombinieren an einer kleinen Tabelle
+# 1 · Tabellen kombinieren: die Idee
 
-Zwei winzige Tabellen (Kursdaten, erfunden): dieselbe Art auf ein paar Flächen, 2019 und 2024.
+Oft liegen Daten in **mehreren** Tabellen: ein Jahr pro Datei, oder Messungen in einem Heft und Bestimmungen in einem anderen. Es gibt zwei Arten, Tabellen zu kombinieren:
 
-```{r}
-mini19 <- data.frame(plot = c(3, 5, 7),  Jahr = 2019, CalIta = c(8, 0, 2))
-mini24 <- data.frame(plot = c(3, 7, 60), Jahr = 2024, CalIta = c(11, 1, 3))
-mini19
-mini24
-```
+- **untereinander** (`rbind`): mehr **Zeilen** der gleichen Art,
+- **nebeneinander** (`merge`): mehr **Spalten** zu denselben Dingen.
 
-Fläche 5 gibt es nur 2019, Fläche 60 nur 2024. Die Flächen 3 und 7 gibt es in beiden Jahren.
+Wir lernen beide an zwei kleinen Beispielen (Kursdaten, erfunden). Rottensand kommt danach.
 
 ## Untereinander: `rbind`
 
-`rbind` (*row bind*) stapelt die Zeilen der zweiten Tabelle unter die erste. Die Spalte `Jahr` sagt, woher jede Zeile kommt.
+**Beispiel:** Auf drei Flächen wurde an zwei Tagen gezählt. Jeder Tag hat eine eigene Tabelle mit **denselben Spalten**.
 
 ```{r}
-rbind(mini19, mini24)
+tag1 <- data.frame(Flaeche = c("A", "B", "C"), Tag = 1, Anzahl = c(4, 0, 2))
+tag2 <- data.frame(Flaeche = c("A", "B", "C"), Tag = 2, Anzahl = c(6, 1, 3))
+tag1
+tag2
 ```
 
-Aus 3 und 3 Zeilen werden 6. Das geht nur, wenn beide Tabellen **dieselben Spaltennamen** haben. Sonst gibt es einen Fehler:
+`rbind` (*row bind*) stapelt die Zeilen der zweiten Tabelle unter die erste:
 
 ```{r}
-mini24_falsch <- data.frame(plot = c(3, 7, 60), Jahr = 2024, Calliptamus = c(11, 1, 3))
-try(rbind(mini19, mini24_falsch))
+beide_tage <- rbind(tag1, tag2)
+beide_tage
 ```
 
-`try` fängt den Fehler ab, damit der Rest weiterläuft. Die Meldung `names do not match` heisst: Die Spalten heissen nicht gleich.
+![rbind stapelt: Aus zwei Tabellen mit je drei Zeilen wird eine mit sechs. Die Spalte Tag sagt, woher jede Zeile kommt.](../../pics/kombinieren/rbind.png){width=65%}
+
+**Bedingung:** Beide Tabellen haben **dieselben Spaltennamen**. Sonst gibt es einen Fehler:
+
+```{r}
+tag2_falsch <- data.frame(Flaeche = c("A", "B", "C"), Tag = 2, Tiere = c(6, 1, 3))
+try(rbind(tag1, tag2_falsch))
+```
+
+`try` fängt den Fehler ab, damit der Rest weiterläuft. `names do not match` heisst: Die Spalten heissen nicht gleich (`Anzahl` und `Tiere`).
 
 ## Nebeneinander: `merge`
 
-`merge` legt Zeilen **nebeneinander**, die denselben **Schlüssel** haben. Unser Schlüssel ist die Flächennummer `plot`.
+**Beispiel:** Im Feld wurden Kleinsäuger gefangen. **Heft A** notiert, welche Art jedes Tier ist. **Heft B** notiert, wie schwer es ist. Beide Hefte nennen das Tier mit seiner **ID**.
 
 ```{r}
-merge(mini19, mini24, by = "plot", suffixes = c("_2019", "_2024"))
+heftA <- data.frame(ID = c(1, 2, 3), Art = c("Maus", "Maus", "Igel"))
+heftB <- data.frame(ID = c(2, 3, 4), Gewicht = c(21, 750, 18))
+heftA
+heftB
 ```
 
-- Nur Flächen, die es in **beiden** Tabellen gibt, bleiben: 3 und 7.
-- Spalten, die in beiden Tabellen gleich heissen (`Jahr`, `CalIta`), bekommen eine Endung: `_2019` und `_2024`.
-
-Will man **alle** Flächen behalten, schreibt man `all = TRUE`. Wo eine Fläche in einem Jahr fehlt, steht dann `NA`:
+Wir wollen pro Tier **eine** Zeile mit Art **und** Gewicht. Die Spalte, die beide Tabellen verbindet, heisst **Schlüssel**: hier `ID`.
 
 ```{r}
-merge(mini19, mini24, by = "plot", suffixes = c("_2019", "_2024"), all = TRUE)
+merge(heftA, heftB, by = "ID")
 ```
 
-**Wann was?**
+![merge legt Zeilen mit demselben Schlüssel nebeneinander. Nur Tiere, die in beiden Heften stehen (ID 2 und 3), kommen ins Ergebnis.](../../pics/kombinieren/merge.png){width=90%}
 
-| Frage | Kombination |
-|---|---|
-| Ist *Calliptamus* in der Steppe häufiger als im Wald, in beiden Jahren? | **untereinander** (`rbind`): eine lange Tabelle mit Spalte `Jahr` |
-| Hat eine Fläche, die 2019 viele Tiere hatte, auch 2024 viele? | **nebeneinander** (`merge`): pro Fläche eine Zeile mit 2019 und 2024 |
+Tier 1 steht nur in Heft A, Tier 4 nur in Heft B. Beide **fallen weg**. Will man **alle** Tiere behalten, schreibt man `all = TRUE`. Wo etwas fehlt, steht dann `NA`:
+
+```{r}
+merge(heftA, heftB, by = "ID", all = TRUE)
+```
+
+![Mit all = TRUE bleiben alle Tiere. Fehlende Werte werden NA.](../../pics/kombinieren/merge_all.png){width=90%}
+
+## Die Falle: ein Schlüssel kommt doppelt vor
+
+Ein Schlüssel muss **eindeutig** sein: Jede ID darf in einer Tabelle nur **einmal** vorkommen. Sonst vervielfacht `merge` die Zeilen, ohne Warnung:
+
+```{r}
+heftA_doppelt <- data.frame(ID = c(2, 2, 3), Art = c("Maus", "Igel", "Igel"))
+merge(heftA_doppelt, heftB, by = "ID")
+```
+
+![ID 2 steht in Heft A zweimal. Das Gewicht 21 g wird darum zweimal angehängt.](../../pics/kombinieren/merge_doppelt.png){width=90%}
+
+Darum prüft man vor jedem `merge`, ob der Schlüssel doppelt vorkommt: `any(duplicated(heftA$ID))` sollte `FALSE` geben.
+
+```{r}
+any(duplicated(heftA$ID))
+any(duplicated(heftA_doppelt$ID))
+```
+
+## Wann was?
+
+| Ich habe … | ich will … | also |
+|---|---|---|
+| zwei Tabellen mit **denselben Spalten** (zwei Tage, zwei Jahre) | alles in einer langen Tabelle | **untereinander**: `rbind` |
+| zwei Tabellen mit **verschiedenen Spalten** zu denselben Dingen (Art und Gewicht) | pro Ding eine Zeile mit allem | **nebeneinander**: `merge` über einen Schlüssel |
 
 ::: {.callout-tip}
 ## F1
-1. Wie viele Zeilen hat `rbind(mini19, mini24)`, wie viele `merge(mini19, mini24, by = "plot")`? Warum?
-2. Ändern Sie in `mini24` die Fläche 60 zu 5. Was ändert sich beim `merge`?
+1. Wie viele Zeilen hat `rbind(tag1, tag2)`, wie viele `merge(heftA, heftB, by = "ID")`? Warum?
+2. Ändern Sie in `heftB` die ID 4 zu 1. Was ändert sich beim `merge`?
+3. Wie viele Zeilen hätte `merge(heftA_doppelt, heftB, by = "ID", all = TRUE)`? Erst raten, dann ausführen.
 :::
 
-# 2 · Zwei Jahre, eine Tabelle
+# 2 · Anwendung: zwei Jahre Rottensand
 
 ## Heissen die Dinge gleich?
 
-Bevor man zwei echte Tabellen zusammenlegt, prüft man, ob sie **gleich aufgebaut** sind. `setdiff(a, b)` zeigt, was in `a` steht, aber nicht in `b`.
+Jetzt dasselbe mit echten Daten. Für `rbind` müssen die Spalten gleich heissen, also prüfen wir zuerst, ob die beiden Jahre **gleich aufgebaut** sind. `setdiff(a, b)` zeigt, was in `a` steht, aber nicht in `b`.
 
 ```{r}
 setdiff(names(roh24), names(roh19))              # nur 2024
@@ -193,7 +230,7 @@ table(lang19$Zeitpunkt, lang19$Tageszeit)   # 2019: Besuch 1 und 3 am Nachmittag
 
 ## Untereinander: beide Jahre in einer Tabelle
 
-Beide Tabellen haben jetzt **dieselben Spalten**, also geht `rbind`.
+Beide Tabellen haben jetzt **dieselben Spalten**, also geht `rbind`, genau wie bei `tag1` und `tag2`.
 
 ```{r}
 beide <- rbind(lang19, lang24)
@@ -216,11 +253,12 @@ pro_flaeche <- aggregate(Anzahl ~ plot + Xcoo + Ycoo + Art + Jahr, data = beide,
 head(pro_flaeche)
 ```
 
-Dann die zwei Jahre nebeneinander. Der Schlüssel ist jetzt **Fläche und Art** zusammen:
+Dann die zwei Jahre nebeneinander, wie bei den zwei Heften. Der Schlüssel ist jetzt **Fläche und Art** zusammen: Jede Kombination kommt pro Jahr genau einmal vor.
 
 ```{r}
 v19 <- pro_flaeche[pro_flaeche$Jahr == 2019, c("plot", "Art", "Anzahl")]
 v24 <- pro_flaeche[pro_flaeche$Jahr == 2024, c("plot", "Xcoo", "Ycoo", "Art", "Anzahl")]
+any(duplicated(v19[, c("plot", "Art")]))   # Schlüssel eindeutig? Soll FALSE sein
 nebeneinander <- merge(v19, v24, by = c("plot", "Art"), suffixes = c("_2019", "_2024"))
 head(nebeneinander)
 length(unique(nebeneinander$plot))   # Flächen in beiden Jahren

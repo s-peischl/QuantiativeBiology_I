@@ -223,3 +223,9 @@ Aus Originalartikeln (PDF, zugeschnitten), Zitat zur Lehre mit Quellenangabe auf
 | Datei | Hinweis |
 |---|---|
 | `qr_abschlussevaluation.png` | QR-Code zur Abschlussevaluation (evasys, Universität Bern), vom Dozenten geliefert. Woche 12. |
+
+## Tabellen kombinieren (`pics/kombinieren/`)
+
+| Datei | Hinweis |
+|---|---|
+| `rbind.png`, `merge.png`, `merge_all.png`, `merge_doppelt.png` | Diagramme für Woche 13, eigene Darstellung mit erfundenen Beispieldaten. Erzeugt mit `scripts/make_kombinieren_figs.R`, Rand zugeschnitten. |
