@@ -310,7 +310,7 @@ CI führt derzeit Folgendes aus:
 quarto render --execute
 ```
 
-Somit werden **R-Chunks auf dem Server neu ausgeführt** (mit `knitr`, `rmarkdown`, `ggplot2`, `patchwork`).
+Somit werden **R-Chunks auf dem Server neu ausgeführt** (mit `knitr`, `rmarkdown`, `ggplot2`, `patchwork`, `tidyr`).
 
 Das bedeutet:
 

@@ -190,7 +190,7 @@ python3 scripts/export_slide_pdfs.py
 
 ## R figures and Pages
 
-CI uses `quarto render --execute`; **R is re-run on the server** (with `knitr`, `rmarkdown`, `ggplot2`, `patchwork`).
+CI uses `quarto render --execute`; **R is re-run on the server** (with `knitr`, `rmarkdown`, `ggplot2`, `patchwork`, `tidyr`).
 
 - Static images always show.  
 - Plots from `{r}` chunks are rebuilt in CI. Do not render locally with `--no-execute`: that drops the plots from embedded slide decks.
