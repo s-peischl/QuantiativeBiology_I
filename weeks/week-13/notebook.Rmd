@@ -20,17 +20,18 @@ th, td { padding: 0.4em 1.2em !important; border: 1px solid #ccc; }
 blockquote { font-size: 1em; border-left: 4px solid #2c7fb8; background: #f2f8fc; padding: 0.6em 1em; }
 </style>
 
-Letzte Woche haben Sie die Heuschrecken von **2024** in eine lange Tabelle gebracht und mit ggplot Schicht für Schicht eine Abbildung gebaut. Heute kommt **2019** dazu. Dann ist **Werkstatt**: vier Fragen, vier Abbildungen, und am Schluss Ihre eigene.
+Letzte Woche haben Sie die Heuschrecken von **2024** in eine lange Tabelle gebracht und mit ggplot Schicht für Schicht eine Abbildung gebaut. Heute kommt **2019** dazu. Dafür lernen Sie die zwei Arten, Tabellen zu **kombinieren**: untereinander und nebeneinander. Dann ist **Werkstatt**: viele Fragen, viele Abbildungen, und am Schluss Ihre eigene.
 
 **Die Frage für heute:** Leben die Arten 2024 noch dort, wo sie 2019 lebten? Und wie zeigt man das so, dass man es auf einen Blick sieht?
 
-**Die Abbildungen.** In jedem Bild ist die Art entweder eine Facette (ein Bild pro Art) oder eine Zeile. Lebensräume: Aue, Steppe, Wald. Jahre: 2019 und 2024.
+**Die Abbildungen.** Die Art ist entweder eine Facette (ein Bild pro Art) oder eine Zeile. Lebensräume: Aue, Steppe, Wald. Jahre: 2019 (grau) und 2024 (orange).
 
 > **Auftrag**
 >
-> 1. **Zwei Jahre, eine Tabelle** (ca. 20 min): prüfen, ob beide Dateien gleich aufgebaut sind, dann eine Funktion für beide Jahre, dann untereinander stapeln.
-> 2. **Werkstatt** (ca. 25 min): vier Fragen, vier Abbildungen. Bei jeder ändern Sie **eine** Schicht.
-> 3. **Ihre Abbildung** (ca. 15 min): eine Frage, eine Abbildung, ein Titel, der die Aussage sagt.
+> 1. **Kombinieren an einer kleinen Tabelle** (ca. 10 min): untereinander (`rbind`) und nebeneinander (`merge`).
+> 2. **Zwei Jahre, eine Tabelle** (ca. 20 min): prüfen, eine Funktion für beide Jahre, dann stapeln und nebeneinanderlegen.
+> 3. **Werkstatt** (ca. 30 min): sieben Abbildungen. Machen Sie **mindestens vier**. Bei jeder ändern Sie **eine** Schicht.
+> 4. **Ihre Abbildung** (Rest der Zeit): eine Frage, eine Abbildung, ein Titel, der die Aussage sagt.
 
 Falls Quarto fehlt: dieses `.Rmd` in RStudio öffnen und **Knit** drücken. Noch einfacher: die reine R-Datei [`notebook.R`](notebook.R).
 
@@ -51,15 +52,74 @@ dim(roh19)
 dim(roh24)
 ```
 
-# 1 · Zwei Jahre, eine Tabelle
+# 1 · Kombinieren an einer kleinen Tabelle
+
+Zwei winzige Tabellen (Kursdaten, erfunden): dieselbe Art auf ein paar Flächen, 2019 und 2024.
+
+```{r}
+mini19 <- data.frame(plot = c(3, 5, 7),  Jahr = 2019, CalIta = c(8, 0, 2))
+mini24 <- data.frame(plot = c(3, 7, 60), Jahr = 2024, CalIta = c(11, 1, 3))
+mini19
+mini24
+```
+
+Fläche 5 gibt es nur 2019, Fläche 60 nur 2024. Die Flächen 3 und 7 gibt es in beiden Jahren.
+
+## Untereinander: `rbind`
+
+`rbind` (*row bind*) stapelt die Zeilen der zweiten Tabelle unter die erste. Die Spalte `Jahr` sagt, woher jede Zeile kommt.
+
+```{r}
+rbind(mini19, mini24)
+```
+
+Aus 3 und 3 Zeilen werden 6. Das geht nur, wenn beide Tabellen **dieselben Spaltennamen** haben. Sonst gibt es einen Fehler:
+
+```{r}
+mini24_falsch <- data.frame(plot = c(3, 7, 60), Jahr = 2024, Calliptamus = c(11, 1, 3))
+try(rbind(mini19, mini24_falsch))
+```
+
+`try` fängt den Fehler ab, damit der Rest weiterläuft. Die Meldung `names do not match` heisst: Die Spalten heissen nicht gleich.
+
+## Nebeneinander: `merge`
+
+`merge` legt Zeilen **nebeneinander**, die denselben **Schlüssel** haben. Unser Schlüssel ist die Flächennummer `plot`.
+
+```{r}
+merge(mini19, mini24, by = "plot", suffixes = c("_2019", "_2024"))
+```
+
+- Nur Flächen, die es in **beiden** Tabellen gibt, bleiben: 3 und 7.
+- Spalten, die in beiden Tabellen gleich heissen (`Jahr`, `CalIta`), bekommen eine Endung: `_2019` und `_2024`.
+
+Will man **alle** Flächen behalten, schreibt man `all = TRUE`. Wo eine Fläche in einem Jahr fehlt, steht dann `NA`:
+
+```{r}
+merge(mini19, mini24, by = "plot", suffixes = c("_2019", "_2024"), all = TRUE)
+```
+
+**Wann was?**
+
+| Frage | Kombination |
+|---|---|
+| Ist *Calliptamus* in der Steppe häufiger als im Wald, in beiden Jahren? | **untereinander** (`rbind`): eine lange Tabelle mit Spalte `Jahr` |
+| Hat eine Fläche, die 2019 viele Tiere hatte, auch 2024 viele? | **nebeneinander** (`merge`): pro Fläche eine Zeile mit 2019 und 2024 |
+
+> **F1**
+>
+> 1. Wie viele Zeilen hat `rbind(mini19, mini24)`, wie viele `merge(mini19, mini24, by = "plot")`? Warum?
+> 2. Ändern Sie in `mini24` die Fläche 60 zu 5. Was ändert sich beim `merge`?
+
+# 2 · Zwei Jahre, eine Tabelle
 
 ## Heissen die Dinge gleich?
 
-Bevor man zwei Tabellen zusammenlegt, prüft man, ob sie **gleich aufgebaut** sind. `setdiff(a, b)` zeigt, was in `a` steht, aber nicht in `b`.
+Bevor man zwei echte Tabellen zusammenlegt, prüft man, ob sie **gleich aufgebaut** sind. `setdiff(a, b)` zeigt, was in `a` steht, aber nicht in `b`.
 
 ```{r}
-setdiff(names(roh24), names(roh19))   # nur 2024
-head(setdiff(names(roh19), names(roh24)), 12)   # nur 2019 (die ersten 12)
+setdiff(names(roh24), names(roh19))              # nur 2024
+head(setdiff(names(roh19), names(roh24)), 12)    # nur 2019 (die ersten 12)
 ```
 
 ```{r}
@@ -67,7 +127,16 @@ table(roh19$habitat.type[roh19$quarter == "tot"])
 table(roh24$habitat.type[roh24$quarter == "tot"])
 ```
 
-> **F1**
+**Und eine Falle:** Die Besuche wurden 2019 in **anderer Reihenfolge** gemacht. Schauen Sie die Uhrzeit (`time1` bis `time4`) der ersten paar Flächen an:
+
+```{r}
+roh19[roh19$quarter == "tot", c("plot", "time1", "time2", "time3", "time4")][1:4, ]
+roh24[roh24$quarter == "tot", c("plot", "time1", "time2", "time3", "time4")][1:4, ]
+```
+
+2024 waren die Besuche 1 und 3 am Morgen, 2019 am Nachmittag. Darum bestimmen wir die Tageszeit heute aus der **Uhrzeit** und nicht aus der Nummer des Besuchs.
+
+> **F2**
 >
 > 1. Welche Tiere wurden 2024 gezählt, aber 2019 nicht? (Tipp: `Liz`, `ArgBru`.)
 > 2. Welche Lebensräume gibt es nur 2024?
@@ -75,9 +144,12 @@ table(roh24$habitat.type[roh24$quarter == "tot"])
 
 ## Eine Funktion für beide Jahre
 
-Letzte Woche haben wir die Schritte für **2024** gemacht. Für 2019 bräuchten wir dieselben Schritte noch einmal. Statt den Code zu kopieren, packen wir ihn in eine **Funktion** (wie `next_N` in Woche 2). Ein Fehler wird dann **einmal** korrigiert, und beide Jahre sind korrigiert.
+Für 2019 bräuchten wir dieselben Schritte wie letzte Woche noch einmal. Statt den Code zu kopieren, packen wir ihn in eine **Funktion** (wie `next_N` in Woche 2). Ein Fehler wird dann **einmal** korrigiert, und beide Jahre sind korrigiert.
 
-Neu ist nur eine Sache: Wir wählen die Spalten **mit Namen** aus, statt «von … bis». So passt die Funktion zu beiden Dateien.
+Neu sind zwei Dinge:
+
+1. Wir wählen die Spalten **mit Namen** aus, statt «von … bis». So passt die Funktion zu beiden Dateien.
+2. Die **Tageszeit** kommt aus der Uhrzeit: `"09h25"` wird zu 9 Uhr 25. Die Morgenrunde dauerte bis etwa 12:30, die Nachmittagsrunde begann frühestens um 12:55. Wir trennen darum bei **12:45**. Einmal steht übrigens `"10H25"` mit grossem H: Auch das fängt der Code ab (`[hH]` heisst «h oder H»).
 
 ```{r}
 arten <- c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb")
@@ -87,8 +159,8 @@ artnamen <- c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulesce
 lang_machen <- function(roh, jahr) {
   # 1. nur ganze, besuchte Flächen (wie Woche 12)
   tot <- roh[roh$quarter == "tot" & !is.na(roh$observ1), ]
-  # 2. die Spalten pro Besuch, mit Namen: temp1 ... temp4, observ1 ... PlaAlb4
-  pro_besuch <- c("temp", "observ", arten)
+  # 2. die Spalten pro Besuch, mit Namen: temp1 ... temp4, time1 ... PlaAlb4
+  pro_besuch <- c("temp", "time", "observ", arten)
   spalten <- paste0(rep(pro_besuch, each = 4), 1:4)
   tot <- tot[, c("plot", "Xcoo", "Ycoo", "habitat.type", "grass", "soil", spalten)]
   # 3. eine Zeile pro Besuch, dann eine Zeile pro Art (wie Woche 12)
@@ -97,7 +169,11 @@ lang_machen <- function(roh, jahr) {
   lang <- lang[!is.na(lang$observ), ]
   lang <- pivot_longer(lang, cols = all_of(arten),
                        names_to = "Art", values_to = "Anzahl")
-  # 4. schöne Namen und das Jahr
+  # 4. Tageszeit aus der Uhrzeit: vor dem "h" die Stunde, danach die Minuten
+  stunde <- as.numeric(sub("[hH].*", "", lang$time))
+  minute <- as.numeric(sub(".*[hH]", "", lang$time))
+  lang$Tageszeit <- ifelse(stunde + minute / 60 < 12.75, "Morgen", "Nachmittag")
+  # 5. schöne Namen und das Jahr
   lang$Art <- factor(lang$Art, levels = arten, labels = artnamen)
   lang$habitat.type <- factor(lang$habitat.type,
                               levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
@@ -110,29 +186,66 @@ lang19 <- lang_machen(roh19, 2019)
 lang24 <- lang_machen(roh24, 2024)
 dim(lang19)
 dim(lang24)
+table(lang19$Zeitpunkt, lang19$Tageszeit)   # 2019: Besuch 1 und 3 am Nachmittag
 ```
 
-## Untereinander stapeln
+## Untereinander: beide Jahre in einer Tabelle
 
-Beide Tabellen haben jetzt **dieselben Spalten**. `rbind` stapelt sie untereinander. Die Spalte `Jahr` sagt, welche Zeile aus welchem Jahr kommt.
+Beide Tabellen haben jetzt **dieselben Spalten**, also geht `rbind`.
 
 ```{r}
 beide <- rbind(lang19, lang24)
-beide <- beide[beide$habitat.type %in% c("Aue", "Steppe", "Wald"), ]   # nur Lebensräume, die es in beiden Jahren gibt
+beide <- beide[beide$habitat.type %in% c("Aue", "Steppe", "Wald"), ]   # Lebensräume, die es in beiden Jahren gibt
 dim(beide)
-table(beide$Jahr)
-head(beide)
+table(beide$Jahr, beide$habitat.type)
 ```
 
-> **F2**
+> **F3**
 >
 > Was ist in `beide` **eine Zeile**? Warum lassen wir Rhone und Flussbett weg?
 
-# 2 · Werkstatt: vier Fragen, vier Abbildungen
+## Nebeneinander: dieselbe Fläche, zwei Jahre
 
-Jede Abbildung beantwortet **eine** Frage. Bei jeder Aufgabe ändern Sie **eine** Schicht (Emmas Bild aus den Folien).
+Für die Frage «Hat eine Fläche 2024 so viele Tiere wie 2019?» brauchen wir pro Fläche **eine** Zeile mit beiden Jahren. Zuerst der Mittelwert über die vier Besuche, pro Fläche, Art und Jahr. `aggregate` rechnet das:
 
-## 2.1 · Hat sich etwas verändert? (Geometrie und Statistik)
+```{r}
+pro_flaeche <- aggregate(Anzahl ~ plot + Xcoo + Ycoo + Art + Jahr, data = beide, FUN = mean)
+head(pro_flaeche)
+```
+
+Dann die zwei Jahre nebeneinander. Der Schlüssel ist jetzt **Fläche und Art** zusammen:
+
+```{r}
+v19 <- pro_flaeche[pro_flaeche$Jahr == 2019, c("plot", "Art", "Anzahl")]
+v24 <- pro_flaeche[pro_flaeche$Jahr == 2024, c("plot", "Xcoo", "Ycoo", "Art", "Anzahl")]
+nebeneinander <- merge(v19, v24, by = c("plot", "Art"), suffixes = c("_2019", "_2024"))
+head(nebeneinander)
+length(unique(nebeneinander$plot))   # Flächen in beiden Jahren
+```
+
+```{r, fig.height=3.8, fig.width=11}
+ggplot(nebeneinander, aes(x = Anzahl_2019, y = Anzahl_2024)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_point(alpha = 0.6, colour = "#d35400") +
+  facet_wrap(~ Art, nrow = 1, scales = "free") +
+  labs(x = "2019 (Mittel pro Besuch)", y = "2024 (Mittel pro Besuch)",
+       title = "Gleiche Flaeche, zwei Jahre") +
+  theme_bw() +
+  theme(strip.text = element_text(face = "italic"))
+```
+
+Auf der gestrichelten Linie wäre 2024 genau gleich wie 2019. Punkte darüber: 2024 mehr.
+
+> **F4**
+>
+> 1. Wie viele Flächen gibt es in beiden Jahren? Wie viele fehlen in einem der Jahre?
+> 2. Liegen die Punkte nahe an der Linie? Was heisst das für eine Art, die in einem Jahr viel und im anderen wenig gezählt wurde?
+
+# 3 · Werkstatt: sieben Fragen, sieben Abbildungen
+
+Jede Abbildung beantwortet **eine** Frage. Bei jeder Aufgabe ändern Sie **eine** Schicht (Emmas Bild aus den Folien). Machen Sie **mindestens vier**.
+
+## 3.1 · Hat sich etwas verändert? (Geometrie und Statistik)
 
 Pro Art und Lebensraum: die Zählungen als Punkte, der Mittelwert als Strich, 2019 und 2024 nebeneinander.
 
@@ -150,21 +263,17 @@ ggplot(beide, aes(x = habitat.type, y = Anzahl, colour = factor(Jahr))) +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
 ```
 
-> **F3**
+> **F5**
 >
-> 1. Welche Art hat in der Steppe zugelegt, welche abgenommen?
-> 2. Ersetzen Sie `fun = mean` durch `fun = median`. Was ändert sich, und warum?
+> Ersetzen Sie `fun = mean` durch `fun = median`. Was ändert sich, und warum?
 
-## 2.2 · Wo ist welche Art häufig? (Farbe)
+## 3.2 · Wo ist welche Art häufig? (Farbe)
 
-Ein **Farbfeld** zeigt eine Tabelle von Mittelwerten auf einen Blick. Zuerst rechnet `aggregate` den Mittelwert pro Art, Lebensraum und Jahr: Aus über 3000 Zeilen werden 30.
-
-```{r}
-mittel <- aggregate(Anzahl ~ Art + habitat.type + Jahr, data = beide, FUN = mean)
-head(mittel)
-```
+Ein **Farbfeld** zeigt eine Tabelle von Mittelwerten auf einen Blick.
 
 ```{r, fig.height=3.8, fig.width=9}
+mittel <- aggregate(Anzahl ~ Art + habitat.type + Jahr, data = beide, FUN = mean)
+
 ggplot(mittel, aes(x = habitat.type, y = Art, fill = Anzahl)) +
   geom_tile(colour = "white") +
   geom_text(aes(label = round(Anzahl, 1))) +
@@ -176,39 +285,102 @@ ggplot(mittel, aes(x = habitat.type, y = Art, fill = Anzahl)) +
   theme(axis.text.y = element_text(face = "italic"), panel.grid = element_blank())
 ```
 
-> **F4**
+> **F6**
 >
 > Ersetzen Sie `scale_fill_gradient(...)` durch `scale_fill_viridis_c()`, dann durch `scale_fill_viridis_c(option = "magma")`. Welche Farbskala lesen Sie am leichtesten?
 
-## 2.3 · Wo im Gebiet? (Koordinaten)
+## 3.3 · Wo im Gebiet? (Koordinaten)
 
-Jede Fläche hat Koordinaten (`Xcoo`, `Ycoo`). Damit wird aus der Tabelle eine **Karte**. Zuerst der Mittelwert pro Fläche über die Besuche.
+Jede Fläche hat Koordinaten (`Xcoo`, `Ycoo`). Damit wird aus der Tabelle eine **Karte**.
 
 ```{r, fig.height=6, fig.width=9}
-pro_flaeche <- aggregate(Anzahl ~ plot + Xcoo + Ycoo + habitat.type + Art + Jahr,
-                         data = beide, FUN = mean)
-
 welche <- "Calliptamus italicus"   # hier eine andere Art eintragen
 karte <- pro_flaeche[pro_flaeche$Art == welche, ]
 
-ggplot(karte, aes(x = Xcoo, y = Ycoo, size = Anzahl, colour = habitat.type)) +
-  geom_point(alpha = 0.7) +
+ggplot(karte, aes(x = Xcoo, y = Ycoo, size = Anzahl)) +
+  geom_point(alpha = 0.6, colour = "#d35400") +
   facet_wrap(~ Jahr, ncol = 1) +
-  scale_colour_manual(values = c(Aue = "#5dade2", Steppe = "#e5a50a", Wald = "#1e8449")) +
   scale_size_area(max_size = 8) +
   coord_equal() +
-  labs(title = welche, colour = "Lebensraum", size = "Mittel") +
+  labs(title = welche, size = "Mittel") +
   theme_void() +
   theme(plot.title = element_text(face = "italic"))
 ```
 
 `coord_equal()` sorgt dafür, dass 100 m nach Osten gleich lang sind wie 100 m nach Norden, wie auf einer Karte.
 
-> **F5**
+> **F7**
 >
-> Tragen Sie bei `welche` eine andere Art ein, z. B. `"Sphingonotus caerulans"`. Wo lebt sie, und hat sich das von 2019 bis 2024 verändert?
+> Tragen Sie bei `welche` eine andere Art ein, z. B. `"Sphingonotus caerulans"`. Wo lebt sie?
 
-## 2.4 · Von der Standard- zur guten Abbildung (Thema)
+## 3.4 · Gekommen, geblieben, verschwunden? (Daten nebeneinander)
+
+Mit der Tabelle `nebeneinander` sieht man für jede Fläche, ob eine Art 2019 und 2024 da war.
+
+```{r, fig.height=3.5, fig.width=9}
+welche <- "Sphingonotus caerulans"   # hier eine andere Art eintragen
+d <- nebeneinander[nebeneinander$Art == welche, ]
+
+vorher  <- d$Anzahl_2019 > 0
+nachher <- d$Anzahl_2024 > 0
+d$Status <- ifelse(vorher & nachher, "geblieben",
+            ifelse(nachher, "neu",
+            ifelse(vorher, "verschwunden", "nie gesehen")))
+d$Status <- factor(d$Status, levels = c("neu", "geblieben", "verschwunden", "nie gesehen"))
+table(d$Status)
+
+ggplot(d, aes(x = Xcoo, y = Ycoo, fill = Status)) +
+  geom_point(shape = 21, size = 3.5, colour = "grey40") +
+  scale_fill_manual(values = c(neu = "#28b463", geblieben = "#2471a3",
+                               verschwunden = "#cb4335", "nie gesehen" = "grey90")) +
+  coord_equal() +
+  labs(title = paste(welche, ": 2019 und 2024"), fill = NULL) +
+  theme_void() +
+  theme(plot.title = element_text(face = "italic"))
+```
+
+> **F8**
+>
+> Versuchen Sie eine andere Art. Ist eine Fläche «neu», heisst das sicher, dass die Art 2019 dort nicht lebte? (Tipp: Woche 9, Zählen ist eine Stichprobe.)
+
+## 3.5 · Mehr Tiere, wo viel Gras ist? (Statistik)
+
+Ein Streudiagramm mit einer **Trendlinie**: `geom_smooth(method = "lm")` legt eine Gerade durch die Punkte.
+
+```{r, fig.height=3.8, fig.width=11}
+gras <- aggregate(Anzahl ~ plot + grass + Art + Jahr, data = beide, FUN = mean)
+
+ggplot(gras, aes(x = grass, y = Anzahl, colour = factor(Jahr))) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ Art, nrow = 1, scales = "free_y") +
+  scale_colour_manual(values = c("2019" = "#7f8c8d", "2024" = "#d35400")) +
+  labs(x = "Grasbedeckung (%)", y = "Mittel pro Besuch", colour = "Jahr") +
+  theme_bw() +
+  theme(strip.text = element_text(face = "italic"))
+```
+
+> **F9**
+>
+> Ersetzen Sie `grass` (zweimal!) durch `soil` (offener Boden in %). Welche Arten mögen offenen Boden?
+
+## 3.6 · Morgen oder Nachmittag? (Geometrie)
+
+```{r, fig.height=3.8, fig.width=10}
+ggplot(beide, aes(x = Tageszeit, y = Anzahl, fill = Tageszeit)) +
+  geom_boxplot(outlier.alpha = 0.3) +
+  facet_grid(Jahr ~ Art) +
+  scale_fill_manual(values = c(Morgen = "#f7dc6f", Nachmittag = "#e67e22"), guide = "none") +
+  labs(x = NULL, y = "Heuschrecken pro Flaeche und Besuch") +
+  theme_bw() +
+  theme(strip.text = element_text(face = "italic", size = 8))
+```
+
+> **F10**
+>
+> Ersetzen Sie `geom_boxplot(outlier.alpha = 0.3)` durch `geom_violin()`. Was zeigt eine Violine, was eine Box?
+
+## 3.7 · Von der Standard- zur guten Abbildung (Thema)
 
 Dieselbe Frage zweimal. Zuerst, was ggplot von selbst macht. Dann dieselben Daten mit Titel als Aussage, Achsen in Worten und ruhigem Hintergrund.
 
@@ -239,11 +411,11 @@ Speichern mit `ggsave`:
 ggsave("steppe.png", gut, width = 8, height = 4)
 ```
 
-> **F6**
+> **F11**
 >
 > Ändern Sie den Titel so, dass er **Ihre** Aussage sagt. Probieren Sie `theme_classic()` statt `theme_minimal()`.
 
-# 3 · Ihre Abbildung (ca. 15 min)
+# 4 · Ihre Abbildung
 
 Wählen Sie **eine** Frage, machen Sie **eine** Abbildung, und schreiben Sie:
 
@@ -252,19 +424,19 @@ Wählen Sie **eine** Frage, machen Sie **eine** Abbildung, und schreiben Sie:
 
 Speichern Sie sie mit `ggsave` und zeigen Sie sie der Assistenz.
 
-| Frage | Start |
-|---|---|
-| Mögen die blauflügeligen Arten **offenen Boden**? | `aes(x = soil, y = Anzahl)` + `geom_point()` + `facet_wrap(~ Art)` |
-| Zählt man bei **Hitze** mehr? | `aes(x = temp, y = Anzahl)` + `geom_smooth()` |
-| Gibt es mehr Tiere, wo viel **Gras** ist? | `aes(x = grass, y = Anzahl, colour = factor(Jahr))` |
-| **Morgen** oder **Nachmittag**? | `Zeitpunkt` 1 und 3 sind morgens, 2 und 4 nachmittags |
-| Ihre eigene Frage | |
+| Frage | Tabelle | Start |
+|---|---|---|
+| Zählt man bei **Hitze** mehr? | `beide` | `aes(x = temp, y = Anzahl)` + `geom_smooth()` |
+| Welche Art hat am meisten **zugelegt**? | `nebeneinander` | `aes(x = Art, y = Anzahl_2024 - Anzahl_2019)` + `geom_boxplot()` |
+| Wo sind die Flächen, die nur ein Jahr besucht wurden? | `pro_flaeche` | Karte wie 3.3, Farbe = `factor(Jahr)` |
+| Ihre eigene Frage | | |
 
-> **F7 · Ihre Abbildung**
+> **F12 · Ihre Abbildung**
 >
 > «Die Abbildung zeigt … . Sie zeigt nicht, … .»
 
 ```{r}
+# Hier Code einsetzen:
 
 ```
 

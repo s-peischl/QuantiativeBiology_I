@@ -39,12 +39,14 @@ artnamen <- c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulesce
               "Sphingonotus caerulans", "Platycleis albopunctata")
 lang_machen <- function(roh, jahr) {
   tot <- roh[roh$quarter == "tot" & !is.na(roh$observ1), ]
-  spalten <- paste0(rep(c("temp", "observ", arten), each = 4), 1:4)
+  spalten <- paste0(rep(c("temp", "time", "observ", arten), each = 4), 1:4)
   tot <- tot[, c("plot", "Xcoo", "Ycoo", "habitat.type", "grass", "soil", spalten)]
   lang <- pivot_longer(tot, cols = all_of(spalten), names_to = c(".value", "Zeitpunkt"),
                        names_pattern = "(.*?)(\\d+)$")
   lang <- lang[!is.na(lang$observ), ]
   lang <- pivot_longer(lang, cols = all_of(arten), names_to = "Art", values_to = "Anzahl")
+  st <- as.numeric(sub("[hH].*", "", lang$time)); mi <- as.numeric(sub(".*[hH]", "", lang$time))
+  lang$Tageszeit <- ifelse(st + mi / 60 < 12.75, "Morgen", "Nachmittag")
   lang$Art <- factor(lang$Art, levels = arten, labels = artnamen)
   lang$habitat.type <- factor(lang$habitat.type,
                               levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
@@ -58,6 +60,11 @@ beide <- rbind(lang19, lang24)
 beide <- beide[beide$habitat.type %in% c("Aue", "Steppe", "Wald"), ]
 mittel <- aggregate(Anzahl ~ Art + habitat.type + Jahr, data = beide, FUN = mean)
 pro_flaeche <- aggregate(Anzahl ~ plot + Xcoo + Ycoo + habitat.type + Art + Jahr, data = beide, FUN = mean)
+v19 <- pro_flaeche[pro_flaeche$Jahr == 2019, c("plot", "Art", "Anzahl")]
+v24 <- pro_flaeche[pro_flaeche$Jahr == 2024, c("plot", "Xcoo", "Ycoo", "Art", "Anzahl")]
+nebeneinander <- merge(v19, v24, by = c("plot", "Art"), suffixes = c("_2019", "_2024"))
+mini19 <- data.frame(plot = c(3, 5, 7), Jahr = 2019, CalIta = c(8, 0, 2))
+mini24 <- data.frame(plot = c(3, 7, 60), Jahr = 2024, CalIta = c(11, 1, 3))
 steppe <- beide[beide$habitat.type == "Steppe", ]
 hab_farben <- c(Aue = "#5dade2", Steppe = "#e5a50a", Wald = "#1e8449")
 jahr_farben <- c("2019" = "#7f8c8d", "2024" = "#d35400")
@@ -71,8 +78,8 @@ t24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ]
 
 | Teil | Dauer | Was |
 |------|-------|-----|
-| Vorlesung | ~30 min | 2019 kommt dazu · eine Funktion für beide Jahre · vier Fragen, vier Abbildungen · Farbe |
-| Werkstatt | ~60 min | zwei Jahre, eine Tabelle (20 min) · vier Abbildungen · **Ihre Abbildung** |
+| Vorlesung | ~30 min | 2019 kommt dazu · untereinander und nebeneinander · eine Funktion für beide Jahre · Fragen und Abbildungen |
+| Werkstatt | ~60 min | kombinieren an einer kleinen Tabelle · zwei Jahre, eine Tabelle · sieben Abbildungen · **Ihre Abbildung** |
 
 ::: aside
 Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
@@ -83,9 +90,10 @@ Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
 Nach heute können Sie …
 
 1. zwei Tabellen **prüfen**, bevor Sie sie zusammenlegen,
-2. dieselben Schritte als **Funktion** auf zwei Jahre anwenden und mit `rbind` **stapeln**,
-3. zu einer Frage die passende **Abbildung** wählen,
-4. eine Abbildung so gestalten, dass der **Titel die Aussage** sagt.
+2. zwei Tabellen **untereinander** (`rbind`) und **nebeneinander** (`merge`) kombinieren,
+3. dieselben Schritte als **Funktion** auf zwei Jahre anwenden,
+4. zu einer Frage die passende **Abbildung** wählen,
+5. eine Abbildung so gestalten, dass der **Titel die Aussage** sagt.
 
 ## Rückblick: Woche 12
 
@@ -103,7 +111,75 @@ Grafik: Emma Ochsner
 
 > Leben die Arten **2024** noch dort, wo sie **2019** lebten?
 
-Dieselbe Methode, dieselben Flächen, fünf Jahre auseinander. Dafür brauchen wir **eine** Tabelle mit **beiden** Jahren.
+Dieselbe Methode, dieselben Flächen, fünf Jahre auseinander. Dafür müssen wir zwei Tabellen **kombinieren**.
+
+## Zwei Arten zu kombinieren
+
+:::: columns
+::: {.column width="50%"}
+**2019**
+
+```{r}
+knitr::kable(mini19)
+```
+:::
+::: {.column width="50%"}
+**2024**
+
+```{r}
+knitr::kable(mini24)
+```
+:::
+::::
+
+Fläche 5 gibt es nur 2019, Fläche 60 nur 2024. Die Flächen 3 und 7 gibt es in beiden Jahren.
+
+::: aside
+Kursdaten, erfunden
+:::
+
+## Untereinander: `rbind`
+
+:::: columns
+::: {.column width="45%"}
+```{r}
+knitr::kable(rbind(mini19, mini24))
+```
+:::
+::: {.column width="55%"}
+```r
+rbind(mini19, mini24)
+```
+
+Die Zeilen werden **gestapelt**: aus 3 und 3 Zeilen werden 6. Die Spalte `Jahr` sagt, woher jede Zeile kommt.
+
+Geht nur, wenn beide Tabellen **dieselben Spaltennamen** haben. Sonst: `names do not match`.
+:::
+::::
+
+## Nebeneinander: `merge`
+
+```r
+merge(mini19, mini24, by = "plot", suffixes = c("_2019", "_2024"))
+```
+
+```{r}
+knitr::kable(merge(mini19, mini24, by = "plot", suffixes = c("_2019", "_2024")))
+```
+
+- Zeilen mit demselben **Schlüssel** (`plot`) kommen nebeneinander. Nur Flächen in **beiden** Tabellen bleiben: 3 und 7.
+- Gleiche Spaltennamen bekommen eine **Endung**: `_2019`, `_2024`.
+- Mit `all = TRUE` bleiben alle Flächen; wo ein Jahr fehlt, steht `NA`.
+
+## Wann was?
+
+| Frage | Kombination | eine Zeile ist … |
+|---|---|---|
+| Ist *Calliptamus* in der Steppe häufiger als im Wald, in beiden Jahren? | **untereinander** (`rbind`) | eine Fläche in **einem** Jahr |
+| Hat eine Fläche, die 2019 viele Tiere hatte, auch 2024 viele? | **nebeneinander** (`merge`) | eine Fläche mit **beiden** Jahren |
+| Wo ist eine Art neu aufgetaucht? | **nebeneinander** (`merge`) | eine Fläche mit **beiden** Jahren |
+
+# Zwei echte Jahre
 
 ## Heissen die Dinge gleich?
 
@@ -117,6 +193,19 @@ Dieselbe Methode, dieselben Flächen, fünf Jahre auseinander. Dafür brauchen w
 
 Gleiche Methode heisst nicht gleiche Tabelle. **Vor** dem Zusammenlegen prüfen.
 
+## Eine Falle: die Reihenfolge der Besuche
+
+| Besuch | 2019 | 2024 |
+|---|---|---|
+| 1 | Nachmittag (13–16 Uhr) | Morgen (9–12 Uhr) |
+| 2 | Morgen | Nachmittag |
+| 3 | Nachmittag | Morgen |
+| 4 | Morgen | Nachmittag |
+
+Wer «Besuch 1 und 3 = Morgen» aus 2024 übernimmt, vertauscht 2019 Morgen und Nachmittag. Darum nehmen wir die **Uhrzeit** (`time`): vor 12:45 Uhr ist Morgen.
+
+Und einmal steht `"10H25"` mit grossem H. Echte Daten sind nie ganz sauber.
+
 ## «Von … bis» geht nicht mehr
 
 Woche 12: `cols = temp1:ArgBru4` heisst «alle Spalten von `temp1` bis `ArgBru4`».
@@ -124,7 +213,7 @@ Woche 12: `cols = temp1:ArgBru4` heisst «alle Spalten von `temp1` bis `ArgBru4`
 2019 stehen die Spalten in **anderer Reihenfolge**, und `ArgBru` gibt es gar nicht. Darum wählen wir die Spalten **mit Namen**:
 
 ```r
-spalten <- paste0(rep(c("temp", "observ", arten), each = 4), 1:4)
+spalten <- paste0(rep(c("temp", "time", "observ", arten), each = 4), 1:4)
 spalten
 #> "temp1" "temp2" "temp3" "temp4" "observ1" ... "PlaAlb4"
 ```
@@ -137,6 +226,7 @@ So passt derselbe Code zu beiden Dateien.
 lang_machen <- function(roh, jahr) {
   # die Schritte aus Woche 12: nur ganze Flächen,
   # eine Zeile pro Besuch, eine Zeile pro Art
+  # neu: Spalten mit Namen, Tageszeit aus der Uhrzeit
   ...
   lang$Jahr <- jahr
   lang
@@ -148,7 +238,7 @@ lang24 <- lang_machen(roh24, 2024)
 
 Wie `next_N` in Woche 2: Ein Fehler wird **einmal** korrigiert, und beide Jahre sind korrigiert.
 
-## Untereinander: `rbind`
+## Beide Jahre untereinander
 
 :::: columns
 ::: {.column width="55%"}
@@ -175,7 +265,23 @@ Aus `r nrow(lang19)` und `r nrow(lang24)` Zeilen werden `r nrow(rbind(lang19, la
 Zahlen in der Tabelle zur Illustration
 :::
 
-# Vier Fragen, vier Abbildungen
+## Nebeneinander: gleiche Fläche, zwei Jahre
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 11
+#| out-width: 100%
+ggplot(nebeneinander, aes(x = Anzahl_2019, y = Anzahl_2024)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_point(alpha = 0.6, colour = "#d35400") +
+  facet_wrap(~ Art, nrow = 1, scales = "free") +
+  labs(x = "2019 (Mittel pro Besuch)", y = "2024") +
+  theme_bw(base_size = 12) + theme(strip.text = element_text(face = "italic", size = 9))
+```
+
+`merge` über **Fläche und Art**: `r length(unique(nebeneinander$plot))` Flächen gibt es in beiden Jahren. Auf der Linie wäre 2024 gleich wie 2019. Die Punkte streuen stark: Zählen ist eine Stichprobe.
+
+# Fragen und Abbildungen
 
 ## 1 · Hat sich etwas verändert?
 
@@ -249,6 +355,47 @@ standard + gut
 
 Links, was ggplot von selbst macht. Rechts: Titel = Aussage, lesbare Namen, ruhige Farben. Schicht: **Thema**.
 
+## 5 · Gekommen, geblieben, verschwunden
+
+```{r}
+#| fig-height: 3.4
+#| fig-width: 10
+#| out-width: 92%
+d <- nebeneinander[nebeneinander$Art == "Sphingonotus caerulans", ]
+vorher <- d$Anzahl_2019 > 0; nachher <- d$Anzahl_2024 > 0
+d$Status <- factor(ifelse(vorher & nachher, "geblieben", ifelse(nachher, "neu", ifelse(vorher, "verschwunden", "nie gesehen"))),
+                   levels = c("neu", "geblieben", "verschwunden", "nie gesehen"))
+ggplot(d, aes(Xcoo, Ycoo, fill = Status)) +
+  geom_point(shape = 21, size = 4, colour = "grey40") +
+  scale_fill_manual(values = c(neu = "#28b463", geblieben = "#2471a3", verschwunden = "#cb4335", "nie gesehen" = "grey90")) +
+  coord_equal() + labs(title = "Sphingonotus caerulans: 2019 und 2024", fill = NULL) +
+  theme_void(base_size = 13) + theme(plot.title = element_text(face = "italic"))
+```
+
+Aus der Tabelle **nebeneinander**: pro Fläche, ob die Art 2019 und 2024 gesehen wurde. «Neu» kann auch heissen: 2019 übersehen.
+
+## Noch mehr Fragen im Notebook
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 11
+#| out-width: 100%
+gras <- aggregate(Anzahl ~ plot + grass + Art + Jahr, data = beide, FUN = mean)
+p_gras <- ggplot(gras[gras$Art == "Calliptamus italicus", ], aes(grass, Anzahl, colour = factor(Jahr))) +
+  geom_point(alpha = 0.4) + geom_smooth(method = "lm", se = FALSE) +
+  scale_colour_manual(values = jahr_farben) +
+  labs(x = "Grasbedeckung (%)", y = "Mittel pro Besuch", colour = "Jahr", title = "Mehr Tiere, wo viel Gras ist?") +
+  theme_bw(base_size = 12)
+p_zeit <- ggplot(beide[beide$Art == "Calliptamus italicus", ], aes(Tageszeit, Anzahl, fill = Tageszeit)) +
+  geom_boxplot(outlier.alpha = 0.3) + facet_wrap(~ Jahr) +
+  scale_fill_manual(values = c(Morgen = "#f7dc6f", Nachmittag = "#e67e22"), guide = "none") +
+  labs(x = NULL, y = "pro Flaeche und Besuch", title = "Morgen oder Nachmittag?") +
+  theme_bw(base_size = 12)
+p_gras + p_zeit
+```
+
+*Calliptamus italicus*. Links eine **Trendlinie** (`geom_smooth`), rechts Boxen nach **Tageszeit**. Im Notebook für alle Arten.
+
 ## Farbe mit Bedeutung
 
 - Eine Farbe pro **Gruppe** (Jahr, Lebensraum): wenige, klar verschiedene Farben.
@@ -270,10 +417,11 @@ Darum gehört zu jeder Abbildung ein Satz: **Was zeigt sie nicht?**
 
 **→ [Notebook Woche 13 öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
 
-1. **Zwei Jahre, eine Tabelle:** prüfen, Funktion, `rbind`
-2. **Vier Abbildungen**, bei jeder **eine** Schicht ändern
-3. **Ihre Abbildung:** eine Frage, ein Titel als Aussage, ein Satz, was sie nicht zeigt
-4. Bonus: zwei Abbildungen in einer (`patchwork`)
+1. **Kombinieren** an einer kleinen Tabelle: `rbind` und `merge`
+2. **Zwei Jahre, eine Tabelle:** prüfen, Funktion, untereinander und nebeneinander
+3. **Sieben Abbildungen**, mindestens vier; bei jeder **eine** Schicht ändern
+4. **Ihre Abbildung:** eine Frage, ein Titel als Aussage, ein Satz, was sie nicht zeigt
+5. Bonus: zwei Abbildungen in einer (`patchwork`)
 
 ## Ihre Abbildung
 
