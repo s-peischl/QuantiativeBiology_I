@@ -28,6 +28,7 @@ project:
     - weeks/week-12/notebook.R
     - weeks/week-13/notebook.Rmd
     - weeks/week-13/notebook.R
+    - weeks/week-13/data/rottensand_2019_2024.csv
   render:
     - index.qmd
     - docs/module-01-overview.qmd

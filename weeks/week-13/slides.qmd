@@ -28,47 +28,17 @@ execute:
   freeze: auto
 ---
 
+
 ```{r}
 #| include: false
 source("../slides-ggplot.R")
-library(tidyr)
-roh19 <- read.csv("data/rottensand_2019.csv")
-roh24 <- read.csv("data/rottensand_2024.csv")
-arten <- c("OedGer", "CalIta", "OedCae", "SphCae", "PlaAlb")
-artnamen <- c("Oedipoda germanica", "Calliptamus italicus", "Oedipoda caerulescens",
-              "Sphingonotus caerulans", "Platycleis albopunctata")
-lang_machen <- function(roh, jahr) {
-  tot <- roh[roh$quarter == "tot" & !is.na(roh$observ1), ]
-  spalten <- paste0(rep(c("temp", "time", "observ", arten), each = 4), 1:4)
-  tot <- tot[, c("plot", "Xcoo", "Ycoo", "habitat.type", "grass", "soil", spalten)]
-  lang <- pivot_longer(tot, cols = all_of(spalten), names_to = c(".value", "Zeitpunkt"),
-                       names_pattern = "(.*?)(\\d+)$")
-  lang <- lang[!is.na(lang$observ), ]
-  lang <- pivot_longer(lang, cols = all_of(arten), names_to = "Art", values_to = "Anzahl")
-  st <- as.numeric(sub("[hH].*", "", lang$time)); mi <- as.numeric(sub(".*[hH]", "", lang$time))
-  lang$Tageszeit <- ifelse(st + mi / 60 < 12.75, "Morgen", "Nachmittag")
-  lang$Art <- factor(lang$Art, levels = arten, labels = artnamen)
-  lang$habitat.type <- factor(lang$habitat.type,
-                              levels = c("alluvial", "steppe", "forest", "rhone", "riverbed"),
-                              labels = c("Aue", "Steppe", "Wald", "Rhone", "Flussbett"))
-  lang$Jahr <- jahr
-  lang
-}
-lang19 <- lang_machen(roh19, 2019)
-lang24 <- lang_machen(roh24, 2024)
-beide <- rbind(lang19, lang24)
-beide <- beide[beide$habitat.type %in% c("Aue", "Steppe", "Wald"), ]
-mittel <- aggregate(Anzahl ~ Art + habitat.type + Jahr, data = beide, FUN = mean)
-pro_flaeche <- aggregate(Anzahl ~ plot + Xcoo + Ycoo + habitat.type + Art + Jahr, data = beide, FUN = mean)
-v19 <- pro_flaeche[pro_flaeche$Jahr == 2019, c("plot", "Art", "Anzahl")]
-v24 <- pro_flaeche[pro_flaeche$Jahr == 2024, c("plot", "Xcoo", "Ycoo", "Art", "Anzahl")]
-nebeneinander <- merge(v19, v24, by = c("plot", "Art"), suffixes = c("_2019", "_2024"))
-
-steppe <- beide[beide$habitat.type == "Steppe", ]
-hab_farben <- c(Aue = "#5dade2", Steppe = "#e5a50a", Wald = "#1e8449")
+heu <- read.csv("data/rottensand_2019_2024.csv")
+heu$Jahr <- factor(heu$Jahr)
 jahr_farben <- c("2019" = "#7f8c8d", "2024" = "#d35400")
-t19 <- roh19[roh19$quarter == "tot" & !is.na(roh19$observ1), ]
-t24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ]
+hab_farben <- c(Aue = "#5dade2", Steppe = "#e5a50a", Wald = "#1e8449")
+mittel <- aggregate(Anz_Beobachtungen ~ Heuschrecken_Art + habitat.type + Jahr, data = heu, FUN = mean)
+steppe <- heu[heu$habitat.type == "Steppe", ]
+kursiv <- theme(strip.text = element_text(face = "italic", size = 9))
 ```
 
 ## Übersicht
@@ -77,8 +47,8 @@ t24 <- roh24[roh24$quarter == "tot" & !is.na(roh24$observ1), ]
 
 | Teil | Dauer | Was |
 |------|-------|-----|
-| Vorlesung | ~35 min | Tabellen kombinieren · Anwendung: 2019 und 2024 · Fragen und Abbildungen |
-| Werkstatt | ~55 min | kombinieren an kleinen Beispielen · zwei Jahre Rottensand · sieben Abbildungen · **Ihre Abbildung** |
+| Vorlesung | ~25 min | ein Datensatz für zwei Jahre · welche Abbildung für welche Frage |
+| Werkstatt | ~65 min | fünf Fragen, fünf Abbildungen · **Ihre Abbildung** |
 
 ::: aside
 Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
@@ -88,11 +58,10 @@ Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
 
 Nach heute können Sie …
 
-1. zwei Tabellen **prüfen**, bevor Sie sie zusammenlegen,
-2. zwei Tabellen **untereinander** (`rbind`) und **nebeneinander** (`merge`) kombinieren,
-3. dieselben Schritte als **Funktion** auf zwei Jahre anwenden,
-4. zu einer Frage die passende **Abbildung** wählen,
-5. eine Abbildung so gestalten, dass der **Titel die Aussage** sagt.
+1. sagen, was in einer fertigen Tabelle **eine Zeile** ist,
+2. zu einer Frage die passende **Abbildung** wählen,
+3. einen bestehenden ggplot-Code um **eine** Sache ändern,
+4. eine Abbildung so beschriften, dass der **Titel die Aussage** sagt.
 
 ## Rückblick: Woche 12
 
@@ -104,77 +73,7 @@ Heute ändern wir bei jeder Abbildung **eine** Schicht.
 Grafik: Emma Ochsner
 :::
 
-# Tabellen kombinieren
-
-## Zwei Arten zu kombinieren
-
-Oft liegen Daten in **mehreren** Tabellen: ein Jahr pro Datei, Bestimmungen in einem Heft und Gewichte in einem anderen.
-
-| | untereinander: `rbind` | nebeneinander: `merge` |
-|---|---|---|
-| was dazukommt | mehr **Zeilen** | mehr **Spalten** |
-| Bedingung | **dieselben Spalten** | ein gemeinsamer **Schlüssel** |
-| Beispiel | Zählungen von zwei Tagen | Art und Gewicht derselben Tiere |
-
-Zuerst an kleinen Beispielen, dann an Rottensand.
-
-## Untereinander: `rbind`
-
-:::: columns
-::: {.column width="58%"}
-![](../../pics/kombinieren/rbind.png){fig-alt="Diagramm: Tabelle Tag 1 (blau) und Tag 2 (orange) mit denselben Spalten werden zu einer Tabelle mit sechs Zeilen gestapelt" style="max-height:470px"}
-:::
-::: {.column width="42%"}
-```r
-rbind(tag1, tag2)
-```
-
-Die Zeilen werden **gestapelt**: aus 3 und 3 werden 6. Die Spalte `Tag` sagt, woher jede Zeile kommt.
-
-**Bedingung:** dieselben Spaltennamen. Heisst eine Spalte anders, gibt es den Fehler `names do not match`.
-:::
-::::
-
-## Nebeneinander: `merge`
-
-![](../../pics/kombinieren/merge.png){fig-alt="Diagramm: Heft A mit ID und Art, Heft B mit ID und Gewicht; nur IDs 2 und 3 kommen in beiden vor und werden nebeneinandergelegt; ID 1 und ID 4 fallen weg" style="max-height:330px"}
-
-```r
-merge(heftA, heftB, by = "ID")
-```
-
-Zeilen mit demselben **Schlüssel** (`ID`) kommen nebeneinander. Was nur in einer Tabelle steht, **fällt weg**.
-
-## Alle behalten: `all = TRUE`
-
-![](../../pics/kombinieren/merge_all.png){fig-alt="Diagramm: dieselben Hefte, Ergebnis mit allen vier IDs; wo Art oder Gewicht fehlt, steht NA" style="max-height:330px"}
-
-```r
-merge(heftA, heftB, by = "ID", all = TRUE)
-```
-
-Jetzt bleiben alle Tiere. Was in einem Heft fehlt, wird **NA**. Ob man das will, hängt von der Frage ab.
-
-## Die Falle: ein doppelter Schlüssel
-
-![](../../pics/kombinieren/merge_doppelt.png){fig-alt="Diagramm: in Heft A kommt ID 2 zweimal vor; im Ergebnis wird das Gewicht 21 g an beide Zeilen gehängt" style="max-height:330px"}
-
-Ein Schlüssel muss **eindeutig** sein. Sonst vervielfacht `merge` Zeilen, **ohne Warnung**. Vorher prüfen:
-
-```r
-any(duplicated(heftA$ID))   # soll FALSE sein
-```
-
-## Wann was?
-
-| Ich habe … | ich will … | also |
-|---|---|---|
-| zwei Tabellen mit **denselben Spalten** | alles in einer langen Tabelle | `rbind` |
-| zwei Tabellen mit **verschiedenen Spalten** zu denselben Dingen | pro Ding eine Zeile mit allem | `merge` über einen Schlüssel |
-
-Vor dem Kombinieren immer fragen: Heissen die Spalten gleich? Ist der Schlüssel eindeutig? Was passiert mit Zeilen ohne Partner?
-
-# Anwendung: Rottensand
+# Ein Datensatz, zwei Jahre
 
 ## Die Frage
 
@@ -187,113 +86,61 @@ Vor dem Kombinieren immer fragen: Heissen die Spalten gleich? Ist der Schlüssel
 :::
 ::::
 
-Dieselbe Methode, dieselben Flächen, fünf Jahre auseinander. Wir brauchen beide Kombinationen:
+Dieselbe Methode, dieselben Flächen, fünf Jahre auseinander. Heute bekommen Sie **beide Jahre fertig in einer Tabelle**.
 
-- **untereinander**, um die Jahre in einer Abbildung zu vergleichen,
-- **nebeneinander**, um dieselbe Fläche in beiden Jahren zu sehen.
-
-
-## Heissen die Dinge gleich?
-
-| | 2019 | 2024 |
-|---|---|---|
-| Spalten | `r ncol(roh19)` | `r ncol(roh24)` |
-| besuchte Flächen | `r nrow(t19)` | `r nrow(t24)` |
-| Flächen in beiden Jahren | `r length(intersect(t19$plot, t24$plot))` | |
-| nur in einem Jahr gezählt | `TetVir`, `UndetBlue`, `UndetRed` | `Liz`, `ArgBru` |
-| Lebensräume | Aue, Steppe, Wald | dazu Rhone, Flussbett |
-
-Gleiche Methode heisst nicht gleiche Tabelle. **Vor** dem Zusammenlegen prüfen.
-
-## Eine Falle: die Reihenfolge der Besuche
-
-| Besuch | 2019 | 2024 |
-|---|---|---|
-| 1 | Nachmittag (13–16 Uhr) | Morgen (9–12 Uhr) |
-| 2 | Morgen | Nachmittag |
-| 3 | Nachmittag | Morgen |
-| 4 | Morgen | Nachmittag |
-
-Wer «Besuch 1 und 3 = Morgen» aus 2024 übernimmt, vertauscht 2019 Morgen und Nachmittag. Darum nehmen wir die **Uhrzeit** (`time`): vor 12:45 Uhr ist Morgen.
-
-Und einmal steht `"10H25"` mit grossem H. Echte Daten sind nie ganz sauber.
-
-## «Von … bis» geht nicht mehr
-
-Woche 12: `cols = temp1:ArgBru4` heisst «alle Spalten von `temp1` bis `ArgBru4`».
-
-2019 stehen die Spalten in **anderer Reihenfolge**, und `ArgBru` gibt es gar nicht. Darum wählen wir die Spalten **mit Namen**:
+## Die Tabelle für heute
 
 ```r
-spalten <- paste0(rep(c("temp", "time", "observ", arten), each = 4), 1:4)
-spalten
-#> "temp1" "temp2" "temp3" "temp4" "observ1" ... "PlaAlb4"
+heu <- read.csv("data/rottensand_2019_2024.csv")
 ```
 
-So passt derselbe Code zu beiden Dateien.
+| Spalte | Bedeutung |
+|---|---|
+| `Jahr` | 2019 oder 2024 |
+| `plot`, `Xcoo`, `Ycoo` | Fläche und Koordinaten |
+| `habitat.type` | Aue, Steppe, Wald |
+| `grass`, `soil`, `temp` | Gras, offener Boden (%), Temperatur |
+| `Tageszeit` | Morgen oder Nachmittag |
+| `Heuschrecken_Art`, `Anz_Beobachtungen` | welche Art, wie viele |
 
-## Eine Funktion für beide Jahre
+**Eine Zeile:** ein Jahr, eine Fläche, ein Besuch, eine Art. Die Namen sind dieselben wie letzte Woche.
 
-```r
-lang_machen <- function(roh, jahr) {
-  # die Schritte aus Woche 12: nur ganze Flächen,
-  # eine Zeile pro Besuch, eine Zeile pro Art
-  # neu: Spalten mit Namen, Tageszeit aus der Uhrzeit
-  ...
-  lang$Jahr <- jahr
-  lang
-}
-
-lang19 <- lang_machen(roh19, 2019)
-lang24 <- lang_machen(roh24, 2024)
-```
-
-Wie `next_N` in Woche 2: Ein Fehler wird **einmal** korrigiert, und beide Jahre sind korrigiert.
-
-## Beide Jahre untereinander
+## Wie die Tabelle entstand
 
 :::: columns
-::: {.column width="55%"}
-| plot | Jahr | Art | Anzahl |
-|---|---|---|---|
-| 3 | 2019 | *C. italicus* | 8 |
-| 5 | 2019 | *C. italicus* | 0 |
-| … | … | … | … |
-| 3 | 2024 | *C. italicus* | 11 |
-| 60 | 2024 | *C. italicus* | 2 |
+::: {.column width="50%"}
+![](../../pics/kombinieren/rbind.png){fig-alt="Diagramm: Tabelle Tag 1 (blau) und Tag 2 (orange) mit denselben Spalten werden zu einer Tabelle mit sechs Zeilen gestapelt" style="max-height:400px"}
 :::
-::: {.column width="45%"}
+::: {.column width="50%"}
+Pro Jahr die Schritte aus Woche 12. Dann **untereinander** stapeln:
+
 ```r
-beide <- rbind(lang19, lang24)
+heu <- rbind(lang19, lang24)
 ```
 
-`rbind` stapelt Tabellen mit **denselben Spalten**. Die Spalte `Jahr` sagt, woher jede Zeile kommt.
+Das geht nur, weil beide Tabellen **dieselben Spalten** haben.
 
-Aus `r nrow(lang19)` und `r nrow(lang24)` Zeilen werden `r nrow(rbind(lang19, lang24))`.
+Eine Falle: 2019 war Besuch 1 am **Nachmittag**, 2024 am Morgen. Die Tageszeit kommt darum aus der **Uhrzeit**.
 :::
 ::::
 
 ::: aside
-Zahlen in der Tabelle zur Illustration
+Code zum Nachlesen im Notebook
 :::
 
-## Nebeneinander: gleiche Fläche, zwei Jahre
-
-```{r}
-#| fig-height: 3.2
-#| fig-width: 11
-#| out-width: 100%
-ggplot(nebeneinander, aes(x = Anzahl_2019, y = Anzahl_2024)) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey60") +
-  geom_point(alpha = 0.6, colour = "#d35400") +
-  facet_wrap(~ Art, nrow = 1, scales = "free") +
-  labs(x = "2019 (Mittel pro Besuch)", y = "2024") +
-  theme_bw(base_size = 12) + theme(strip.text = element_text(face = "italic", size = 9))
-```
-
-`merge` über **Fläche und Art** (zusammen eindeutig): `r length(unique(nebeneinander$plot))` Flächen gibt es in beiden Jahren. Auf der Linie wäre 2024 gleich wie 2019. Die Punkte streuen stark: Zählen ist eine Stichprobe.
-
 # Fragen und Abbildungen
+
+## Welche Abbildung für welche Frage?
+
+| Frage | Abbildung | in ggplot |
+|---|---|---|
+| Sind zwei Gruppen verschieden? | Punkte mit Mittelwert, Boxen | `geom_jitter`, `geom_boxplot` |
+| Wie gross ist der Mittelwert pro Gruppe? | Balken | `stat_summary(geom = "col")` |
+| Viele Mittelwerte auf einen Blick? | Farbfeld | `geom_tile` |
+| Wo im Gebiet? | Karte | `aes(Xcoo, Ycoo)` + `coord_equal` |
+| Hängen zwei Zahlen zusammen? | Streudiagramm mit Trend | `geom_point` + `geom_smooth` |
+
+Zuerst die Frage, dann die Abbildung. Nicht umgekehrt.
 
 ## 1 · Hat sich etwas verändert?
 
@@ -301,62 +148,95 @@ ggplot(nebeneinander, aes(x = Anzahl_2019, y = Anzahl_2024)) +
 #| fig-height: 3.3
 #| fig-width: 11
 #| out-width: 100%
-ggplot(beide, aes(x = habitat.type, y = Anzahl, colour = factor(Jahr))) +
-  geom_point(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.7), alpha = 0.25, size = 0.8) +
-  stat_summary(fun = mean, geom = "crossbar", width = 0.6, position = position_dodge(width = 0.7)) +
-  facet_wrap(~ Art, nrow = 1) +
-  scale_colour_manual(values = jahr_farben) +
-  labs(x = NULL, y = "pro Flaeche und Besuch", colour = "Jahr") +
-  theme_bw(base_size = 12) + theme(strip.text = element_text(face = "italic", size = 9))
+ggplot(heu, aes(x = Jahr, y = Anz_Beobachtungen, colour = Jahr)) +
+  geom_jitter(alpha = 0.3, width = 0.2, size = 0.8) +
+  stat_summary(fun = mean, geom = "crossbar", width = 0.6, colour = "black") +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  scale_colour_manual(values = jahr_farben, guide = "none") +
+  labs(x = NULL, y = "pro Flaeche und Besuch") +
+  theme_bw(base_size = 12) + kursiv
 ```
 
-Schichten: **Geometrie** (Punkte) und **Statistik** (Mittelwert als Strich). Die Farbe ist das Jahr.
+Jeder Punkt eine Zählung, der Strich der Mittelwert. Schichten: **Geometrie** und **Statistik**.
 
-## 2 · Wo ist welche Art häufig?
+## 2 · Welche Art lebt wo?
+
+```{r}
+#| fig-height: 3.3
+#| fig-width: 11
+#| out-width: 100%
+ggplot(heu, aes(x = habitat.type, y = Anz_Beobachtungen, fill = Jahr)) +
+  stat_summary(fun = mean, geom = "col", position = "dodge") +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +
+  scale_fill_manual(values = jahr_farben) +
+  labs(x = NULL, y = "Mittel pro Besuch", fill = "Jahr") +
+  theme_bw(base_size = 12) + kursiv
+```
+
+Balken zeigen nur den **Mittelwert**. Man sieht nicht, wie stark die Zählungen streuen.
+
+## 3 · Dasselbe als Farbfeld
 
 ```{r}
 #| fig-height: 3.4
 #| fig-width: 10
 #| out-width: 92%
-ggplot(mittel, aes(x = habitat.type, y = Art, fill = Anzahl)) +
+ggplot(mittel, aes(x = habitat.type, y = Heuschrecken_Art, fill = Anz_Beobachtungen)) +
   geom_tile(colour = "white") +
-  geom_text(aes(label = round(Anzahl, 1)), size = 4) +
+  geom_text(aes(label = round(Anz_Beobachtungen, 1)), size = 4) +
   facet_wrap(~ Jahr) +
   scale_fill_gradient(low = "white", high = "#d35400") +
   labs(x = NULL, y = NULL, fill = "Mittel") +
   theme_minimal(base_size = 13) + theme(axis.text.y = element_text(face = "italic"), panel.grid = element_blank())
 ```
 
-Ein **Farbfeld**: `aggregate` rechnet zuerst den Mittelwert pro Art, Lebensraum und Jahr. Schicht: **Farbe**.
+Dieselben Mittelwerte als **Farbe**. Gut, wenn es viele sind: *Calliptamus* ist die Steppen-Art, in beiden Jahren.
 
-## 3 · Wo im Gebiet?
+## 4 · Wo im Gebiet?
 
 ```{r}
 #| fig-height: 4.2
 #| fig-width: 10
 #| out-width: 90%
-ggplot(pro_flaeche[pro_flaeche$Art == "Calliptamus italicus", ],
-       aes(x = Xcoo, y = Ycoo, size = Anzahl, colour = habitat.type)) +
-  geom_point(alpha = 0.7) +
+ggplot(heu[heu$Heuschrecken_Art == "Calliptamus italicus", ],
+       aes(x = Xcoo, y = Ycoo, size = Anz_Beobachtungen, colour = habitat.type)) +
+  geom_point(alpha = 0.4) +
   facet_wrap(~ Jahr, ncol = 1) +
   scale_colour_manual(values = hab_farben) +
   scale_size_area(max_size = 7) +
   coord_equal() +
-  labs(title = "Calliptamus italicus", colour = "Lebensraum", size = "Mittel") +
+  labs(title = "Calliptamus italicus", colour = "Lebensraum", size = "Tiere") +
   theme_void(base_size = 13) + theme(plot.title = element_text(face = "italic"))
 ```
 
-Die Koordinaten jeder Fläche machen aus der Tabelle eine **Karte**. Schicht: **Koordinaten** (`coord_equal`).
+Die Koordinaten machen aus der Tabelle eine **Karte**. Schicht: **Koordinaten** (`coord_equal`).
 
-## 4 · Von der Standard- zur guten Abbildung
+## 5 · Hängen zwei Zahlen zusammen?
+
+```{r}
+#| fig-height: 3.3
+#| fig-width: 11
+#| out-width: 100%
+ggplot(heu, aes(x = grass, y = Anz_Beobachtungen, colour = Jahr)) +
+  geom_jitter(alpha = 0.3, width = 1, height = 0.2, size = 0.8) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1, scales = "free_y") +
+  scale_colour_manual(values = jahr_farben) +
+  labs(x = "Grasbedeckung (%)", y = "pro Flaeche und Besuch", colour = "Jahr") +
+  theme_bw(base_size = 12) + kursiv
+```
+
+Eine **Trendlinie** (`geom_smooth`). Sie zeigt einen Zusammenhang, nicht seine Ursache.
+
+## Von der Standard- zur guten Abbildung
 
 ```{r}
 #| fig-height: 3.4
 #| fig-width: 11
 #| out-width: 100%
-standard <- ggplot(steppe, aes(x = Art, y = Anzahl, fill = factor(Jahr))) +
+standard <- ggplot(steppe, aes(x = Heuschrecken_Art, y = Anz_Beobachtungen, fill = Jahr)) +
   geom_boxplot()
-gut <- ggplot(steppe, aes(x = Art, y = Anzahl, fill = factor(Jahr))) +
+gut <- ggplot(steppe, aes(x = Heuschrecken_Art, y = Anz_Beobachtungen, fill = Jahr)) +
   geom_boxplot(outlier.alpha = 0.3) +
   scale_fill_manual(values = c("2019" = "#bdc3c7", "2024" = "#d35400")) +
   coord_flip() +
@@ -366,47 +246,6 @@ standard + gut
 ```
 
 Links, was ggplot von selbst macht. Rechts: Titel = Aussage, lesbare Namen, ruhige Farben. Schicht: **Thema**.
-
-## 5 · Gekommen, geblieben, verschwunden
-
-```{r}
-#| fig-height: 3.4
-#| fig-width: 10
-#| out-width: 92%
-d <- nebeneinander[nebeneinander$Art == "Sphingonotus caerulans", ]
-vorher <- d$Anzahl_2019 > 0; nachher <- d$Anzahl_2024 > 0
-d$Status <- factor(ifelse(vorher & nachher, "geblieben", ifelse(nachher, "neu", ifelse(vorher, "verschwunden", "nie gesehen"))),
-                   levels = c("neu", "geblieben", "verschwunden", "nie gesehen"))
-ggplot(d, aes(Xcoo, Ycoo, fill = Status)) +
-  geom_point(shape = 21, size = 4, colour = "grey40") +
-  scale_fill_manual(values = c(neu = "#28b463", geblieben = "#2471a3", verschwunden = "#cb4335", "nie gesehen" = "grey90")) +
-  coord_equal() + labs(title = "Sphingonotus caerulans: 2019 und 2024", fill = NULL) +
-  theme_void(base_size = 13) + theme(plot.title = element_text(face = "italic"))
-```
-
-Aus der Tabelle **nebeneinander**: pro Fläche, ob die Art 2019 und 2024 gesehen wurde. «Neu» kann auch heissen: 2019 übersehen.
-
-## Noch mehr Fragen im Notebook
-
-```{r}
-#| fig-height: 3.2
-#| fig-width: 11
-#| out-width: 100%
-gras <- aggregate(Anzahl ~ plot + grass + Art + Jahr, data = beide, FUN = mean)
-p_gras <- ggplot(gras[gras$Art == "Calliptamus italicus", ], aes(grass, Anzahl, colour = factor(Jahr))) +
-  geom_point(alpha = 0.4) + geom_smooth(method = "lm", se = FALSE) +
-  scale_colour_manual(values = jahr_farben) +
-  labs(x = "Grasbedeckung (%)", y = "Mittel pro Besuch", colour = "Jahr", title = "Mehr Tiere, wo viel Gras ist?") +
-  theme_bw(base_size = 12)
-p_zeit <- ggplot(beide[beide$Art == "Calliptamus italicus", ], aes(Tageszeit, Anzahl, fill = Tageszeit)) +
-  geom_boxplot(outlier.alpha = 0.3) + facet_wrap(~ Jahr) +
-  scale_fill_manual(values = c(Morgen = "#f7dc6f", Nachmittag = "#e67e22"), guide = "none") +
-  labs(x = NULL, y = "pro Flaeche und Besuch", title = "Morgen oder Nachmittag?") +
-  theme_bw(base_size = 12)
-p_gras + p_zeit
-```
-
-*Calliptamus italicus*. Links eine **Trendlinie** (`geom_smooth`), rechts Boxen nach **Tageszeit**. Im Notebook für alle Arten.
 
 ## Farbe mit Bedeutung
 
@@ -425,21 +264,19 @@ Darum gehört zu jeder Abbildung ein Satz: **Was zeigt sie nicht?**
 
 # Werkstatt
 
-## Notebook (~60 min)
+## Notebook (~65 min)
 
 **→ [Notebook Woche 13 öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
 
-1. **Tabellen kombinieren:** `rbind` und `merge` an zwei kleinen Beispielen
-2. **Anwendung Rottensand:** prüfen, Funktion, untereinander und nebeneinander
-3. **Sieben Abbildungen**, mindestens vier; bei jeder **eine** Schicht ändern
-4. **Ihre Abbildung:** eine Frage, ein Titel als Aussage, ein Satz, was sie nicht zeigt
-5. Bonus: zwei Abbildungen in einer (`patchwork`)
+1. **Daten laden und anschauen:** Was ist eine Zeile?
+2. **Fünf Fragen, fünf Abbildungen**, mindestens drei. Der Code steht da: ausführen, lesen, **eine** Sache ändern.
+3. **Ihre Abbildung:** eine Frage, ein Titel als Aussage, ein Satz, was sie nicht zeigt.
 
 ## Ihre Abbildung
 
 > Die Abbildung zeigt … . Sie zeigt nicht, … .
 
-Ideen: Mögen die blauflügeligen Arten **offenen Boden**? Zählt man bei **Hitze** mehr? **Morgen** oder **Nachmittag**? Oder Ihre eigene Frage.
+Ideen: Zählt man bei **Hitze** mehr? Lebt eine Art im **Wald** anders als in der Steppe? Wo liegen die Flächen mit viel **offenem Boden**? Oder Ihre eigene Frage.
 
 Inspiration: [R Graph Gallery](https://r-graph-gallery.com/) · [R Charts](https://r-charts.com/) · [ggplot2 Cheatsheet](https://rstudio.github.io/cheatsheets/html/data-visualization.html)
 
