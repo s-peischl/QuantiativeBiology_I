@@ -11,9 +11,9 @@ format:
 **Eine Seite Überblick** · Quantitative Biologie I · HS 2026
 
 ::: {.callout-note}
-## Woche 12 ist online
+## Wochen 12 und 13 sind online
 
-Wochen 13 und 14 erscheinen hier, sobald sie frei gegeben sind.
+Woche 14 erscheint hier, sobald sie frei gegeben ist.
 :::
 
 ## Was ist Modul 4?
@@ -67,7 +67,7 @@ Thema: eine Frage zu den Rottensand-Daten (eine Art, ein Lebensraum, 2019 und 20
 | Woche | Folien | Notebook |
 |------:|--------|----------|
 | 12 | [Folien](../weeks/week-12/slides.qmd) · [PDF](../weeks/week-12/slides.pdf) | [Notebook](../weeks/week-12/notebook.qmd) · [Rmd](../weeks/week-12/notebook.Rmd) · [R](../weeks/week-12/notebook.R) |
-| 13 | folgt | folgt |
+| 13 | [Folien](../weeks/week-13/slides.qmd) · [PDF](../weeks/week-13/slides.pdf) | [Notebook](../weeks/week-13/notebook.qmd) · [Rmd](../weeks/week-13/notebook.Rmd) · [R](../weeks/week-13/notebook.R) |
 | 14 | folgt | folgt |
 
 Zurück: [Start](../index.qmd) · [Modul 3](module-03-overview.qmd) · [Kursinfo (PDF)](kursinfo.pdf)

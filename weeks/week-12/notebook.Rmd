@@ -22,7 +22,7 @@ blockquote { font-size: 1em; border-left: 4px solid #2c7fb8; background: #f2f8fc
 
 Im Feldpraktikum *Naturschutzbiologie* haben Studierende der Universität Bern im Juli **2024** in **Rottensand** (Pfynwald, Wallis) Heuschrecken gezählt. Jede Fläche (5 × 5 m) wurde an vier Tagen **je einmal** besucht. Notiert wurden die Heuschrecken und die Fläche: Bodenbedeckung, Wetter, Lebensraum.
 
-![So wurde gezählt: Raster über dem Gebiet, jede Fläche mit vier Quadranten A bis D, eine Vegetationsaufnahme und vier Besuche pro Fläche. Grafik: Emma Ochsner; Luftbild swisstopo.](../../pics/rottensand/stichprobenplan.png){width=100%}
+![So wurde gezählt: Raster über dem Gebiet, jede Fläche mit vier Quadranten A bis D, eine Vegetationsaufnahme und vier Besuche pro Fläche. Grafik: Emma Ochsner; Luftbild swisstopo.](data/stichprobenplan.png){width=100%}
 
 **Worum es im Praktikum geht.** Das Praktikum beobachtet die Heuschrecken im Rottensand über die Jahre: Welche Arten kommen vor? Nehmen sie zu oder ab? Wovon hängt das ab, zum Beispiel von Lebensraum, Vegetation, Räubern oder Wetter? Mit diesem Datensatz kann man also viele Fragen stellen.
 
@@ -299,7 +299,7 @@ Jetzt kommen die Punkte. `geom_jitter` schiebt sie ein wenig auseinander, damit 
 
 ```{r, fig.height=3.5, fig.width=7.5}
 ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
-  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5)
+  geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.5) # alpha beschreibt die Deckkraft der Punkte (0 = transparent, 1 = deckend)
 ```
 
 ## 5.4 · Facetten: Soll ich aufteilen?
@@ -364,12 +364,12 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
   theme_classic()
 ```
 
-**Violine und Punkte:** Die Violine zeigt die **Form** der Verteilung, die Punkte darüber jede Zählung.
+**Violine und Punkte:** Die Violine zeigt die **Form** der Verteilung, die Punkte jede Zählung.
 
 ```{r, fig.height=3.8, fig.width=10}
 ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
-  geom_violin(fill = "grey90") +
   geom_jitter(aes(colour = Heuschrecken_Art), alpha = 0.3, width = 0.2) +
+  geom_violin(fill = "transparent") +
   facet_wrap(~ Heuschrecken_Art, nrow = 1) +
   labs(x = "Lebensraum", y = "Anzahl") +
   theme_bw() +
@@ -378,7 +378,7 @@ ggplot(extralong24, aes(x = habitat.type, y = Anz_Beobachtungen)) +
 
 > **F6**
 >
-> 1. Wie unterscheiden sich die drei Darstellungen?
+> 1. Wie unterscheiden sich die drei Darstellungen inhaltlich?
 > 2. Welche Vor- und Nachteile haben sie? Wo sieht man die einzelnen Zählungen, wo die Zusammenfassung?
 > 3. In welcher Darstellung erkennt man am besten, wie die Zählungen verteilt sind?
 

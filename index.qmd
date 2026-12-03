@@ -14,7 +14,7 @@ format:
 - **[Modul 1 · Wochen 1–4](docs/module-01-overview.qmd)** — Ökologie und Dynamik · **Checkpoint A**
 - **[Modul 2 · Wochen 5–8](docs/module-02-overview.qmd)** — Vererbung und Vektoren · **Checkpoint B** · online
 - **[Modul 3 · Wochen 9–11](docs/module-03-overview.qmd)** — Evolution und Zufall · **Checkpoint C** · online
-- **[Modul 4 · Wochen 12–14](docs/module-04-overview.qmd)** — Gemeinschaften und Reproduzierbarkeit · **Checkpoint D** · Woche 12 online
+- **[Modul 4 · Wochen 12–14](docs/module-04-overview.qmd)** — Gemeinschaften und Reproduzierbarkeit · **Checkpoint D** · Wochen 12–13 online
 - **[Glossar](docs/glossary.qmd)** — Fachbegriffe (Gymnasium → Uni)
 - **[KI-Richtlinie](docs/ai-policy.qmd)** — erlaubte Nutzung, Verbote und Offenlegung
 
@@ -80,7 +80,7 @@ Details: [Modul 1](docs/module-01-overview.qmd) · [Kursinfo (PDF)](docs/kursinf
 | 10 | 19. Nov. | Wettlauf gegen das Aussterben | [Folien](weeks/week-10/slides.qmd) · [PDF](weeks/week-10/slides.pdf) · [Notebook](weeks/week-10/notebook.qmd) · [Rmd](weeks/week-10/notebook.Rmd) · [R](weeks/week-10/notebook.R) |
 | 11 | 26. Nov. | Dominanz · **Checkpoint C** | [Folien](weeks/week-11/slides.qmd) · [PDF](weeks/week-11/slides.pdf) · [Checkpoint](weeks/week-11/notebook.qmd) · [Rmd](weeks/week-11/notebook.Rmd) · [R](weeks/week-11/notebook.R) |
 
-## Modul 4 · Woche 12 online
+## Modul 4 · Wochen 12–13 online
 
 **Gemeinschaften und Reproduzierbarkeit** · Zahl und Bild → Farbe und Form → Geschichte · endet mit **Checkpoint D in Woche 14**.
 
@@ -89,7 +89,7 @@ Die weiteren Wochen erscheinen hier, sobald sie frei gegeben sind. Überblick: [
 | Woche | Datum | Thema | Materialien |
 |------:|------|--------|-------------|
 | 12 | 3. Dez. | Zahl · Bild | [Folien](weeks/week-12/slides.qmd) · [PDF](weeks/week-12/slides.pdf) · [Notebook](weeks/week-12/notebook.qmd) · [Rmd](weeks/week-12/notebook.Rmd) · [R](weeks/week-12/notebook.R) |
-| 13 | 10. Dez. | Farbe · Form | folgt |
+| 13 | 10. Dez. | Farbe · Form | [Folien](weeks/week-13/slides.qmd) · [PDF](weeks/week-13/slides.pdf) · [Notebook](weeks/week-13/notebook.qmd) · [Rmd](weeks/week-13/notebook.Rmd) · [R](weeks/week-13/notebook.R) |
 | 14 | 17. Dez. | Geschichte · **Checkpoint D** | folgt |
 
 ## Bogen (ganzes Semester)
