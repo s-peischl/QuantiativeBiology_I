@@ -1,12 +1,12 @@
 ---
-title: "Woche 14 — Geschichte und Grenze"
-subtitle: "Geschichte und Grenze"
+title: "Woche 14 — Pinguine & Checkpoint D"
+subtitle: "Ganzes und Teile"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 format:
   revealjs:
     html-math-method: katex
     theme: simple
-    css: ../print.css
+    css: [slides.css, ../print.css]
     slide-number: true
     incremental: false
     embed-resources: true
@@ -20,7 +20,7 @@ format:
     menu:
       side: left
       use-text-content: true
-    footer: "[Start](../../index.html) · [Notebook](notebook.html)"
+    footer: "[Start](../../index.html) · [Checkpoint](notebook.html) · [Modul 4](../../docs/module-04-overview.html)"
 execute:
   echo: false
   warning: false
@@ -28,105 +28,152 @@ execute:
   freeze: auto
 ---
 
+```{r}
+#| include: false
+if (!exists("penguins")) penguins <- read.csv("data/penguins.csv", stringsAsFactors = TRUE)
+```
+
 ## Übersicht
 
 **Woche 14** von 14 · **Checkpoint D** · **Do., 17. Dez. 2026, 08:15–10:00**
 
 | Teil | Dauer | Was |
 |------|-------|-----|
-| Intro | ~15 min | Modul 4 + Semesterbogen |
-| Notebook | ~40 min | eine Geschichte · Entwurf |
-| Präsentationen | ~30 min | Checkpoint D, Anwesenheit Pflicht |
+| Intro | ~15 min | Pinguine · zwei Schnabelmasse · die Frage |
+| Checkpoint | ~45 min | eine Abbildung, **eine** Sache ändern, die Frage beantworten |
+| Gruppen | ~30 min | Assistenz kommt vorbei · 1–2 Min. erklären |
 
 ::: aside
-Pfeiltasten · **M** Menü · **Esc** Übersicht
+Pfeiltasten · **M** Menü · **E** PDF · **Esc** Übersicht
 :::
 
-## Heute in dieser Reihenfolge
-
-1. Landkarte: Tabelle → Abbildung → Geschichte
-2. Eine Frage, **eine** Abbildung
-3. 3–5 Minuten vortragen
-
-::: aside
-[Modul 4](../../docs/module-04-overview.html) · [Glossar](../../docs/glossary.html)
-:::
-
-## Der Block in drei Zeilen
-
-| Woche | Fähigkeit |
-|---|---|
-| 12 | Drei Dateien, ein Schlüssel, ein Projekt |
-| 13 | Auswählen, eine Aussage färben |
-| **14** | Die Geschichte und ihre Grenze · **Checkpoint D** |
-
-## Checkpoint D · heute
-
-Keine Methodenolympiade — ein Checkpoint zur **Kommunikation**.
+## Checkpoint D — Anwesenheitspflicht
 
 ::::: columns
 ::: {.column width="18%"}
-![](../../pics/icons/icon_warning.svg){fig-alt="Wichtig" width="80%"}
+![](../../pics/icons/icon_warning.svg){fig-alt="Wichtig" width="75%"}
 :::
 ::: {.column width="82%"}
-Heute wird **präsentiert und benotet**.
-Sie müssen **anwesend sein und vortragen**.
+Heute ist **Checkpoint D**, der letzte.
+
+Sie müssen **anwesend sein** und in der Gruppe Ihre Antwort erklären (nicht an der Tafel).
+
+**Wenig Code:** eine Abbildung mit ggplot wie in den Wochen 12 und 13, und **ein** Wort ergänzen.
+
+[Modul 4](../../docs/module-04-overview.html) · Kursinfo auf ILIAS
 :::
 :::::
 
-## Was Sie zeigen
+## Rückblick: eine Trendlinie
 
-1. Biologische Frage
-2. Was Sie eingelesen und wie Sie IDs geprüft haben
-3. **Eine** Hauptabbildung (+ optionale QC)
-4. Was die Abbildung **nicht** zeigt
+In Woche 13 lag eine Gerade durch die Heuschrecken-Zählungen: mehr Tiere, wo mehr Gras ist.
 
-Das abgegebene Ding ist das **Dokument** (Projekt + Daten + Notebook),
-nicht ein Screenshot.
+```r
+geom_smooth(method = "lm", se = FALSE)
+```
 
-## Drei Fragen — eine wählen
+Eine Trendlinie zeigt einen **Zusammenhang**. Sie sagt nicht, **woher** er kommt.
 
-1. **Zusammensetzung.** Unterscheidet sich die Gemeinschaft nach
-   Ort, Wirt oder Zeitpunkt?
-2. **Bibliotheksgrösse.** Ändert die QC, was Sie behaupten dürfen?
-3. **Ein Taxon.** Hängt ein Taxon an einem Metadatum — und was
-   fehlt für einen kausalen Satz?
+Heute: dieselbe Art Abbildung, ein neuer Datensatz.
 
-## Bewertung
+# Pinguine
 
-| Höhere Gewichtung | Niedrigere Gewichtung |
-|---|---|
-| Klare Frage + verständliche Abbildung | Exotische Ordinationen |
-| Geprüfter Join, beschriftete Achsen | Dutzende Panels |
-| Ehrliche Grenze | Dekorative Farben |
+## Die Daten
 
-## Semesterbogen
+:::: columns
+::: {.column width="55%"}
+Palmer-Station, Antarktis, 2007–2009. Kristen Gorman hat auf drei Inseln **`r nrow(penguins)` Pinguine** vermessen.
+
+Drei Arten der Gattung *Pygoscelis*:
+
+- **Adelie**
+- **Chinstrap** (Zügelpinguin)
+- **Gentoo** (Eselspinguin)
+:::
+::: {.column width="45%"}
+```{r}
+knitr::kable(table(Art = penguins$species, Insel = penguins$island))
+```
+:::
+::::
+
+::: aside
+Gorman, Williams & Fraser (2014) · in R eingebaut als `penguins` (ab R 4.5)
+:::
+
+## Zwei Masse am Schnabel
+
+| Spalte | misst | Einheit |
+|---|---|---|
+| `bill_len` | **Länge**: von der Stirn bis zur Spitze | mm |
+| `bill_dep` | **Tiefe**: Höhe des Schnabels an der Basis | mm |
+
+Dazu `flipper_len`, `body_mass`, `sex`, `island`, `year`. **Eine Zeile** ist ein Pinguin.
+
+```r
+head(penguins)
+```
+
+## Die Frage
+
+> Haben Pinguine mit einem **längeren** Schnabel einen **flacheren** Schnabel?
+
+Eine Frage, **eine** Abbildung: Schnabeltiefe gegen Schnabellänge, mit einer Trendlinie.
+
+# Auftrag
+
+## Checkpoint (~45 min)
+
+**→ [Checkpoint D öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
+
+1. **Eine Abbildung:** `bill_dep` gegen `bill_len`, mit Trendlinie. Steigt sie oder fällt sie?
+2. **Eine Sache ändern:** `colour = species` in `aes(...)`.
+3. **Die Frage beantworten:** Welche Abbildung stimmt, und warum sehen sie verschieden aus?
+
+Bonus: Männchen und Weibchen.
+
+## Erklären in 1–2 Minuten
+
+Zeigen Sie der Assistenz **eine** Abbildung und beantworten Sie die Frage:
+
+> **Haben Pinguine mit einem längeren Schnabel einen flacheren Schnabel?**
+
+Ihre Antwort, welche Abbildung sie zeigt, und warum das biologisch Sinn ergibt.
+
+# Abschluss
+
+## Das Semester
 
 | Modul | Paar | Was blieb |
 |---|---|---|
 | 1 | Ökologie und Dynamik | ein Modell, das sich in der Zeit ändert |
 | 2 | Vererbung und Vektoren | viele Zeilen auf einmal |
 | 3 | Evolution und Zufall | eine Ziehung, eine Wolke |
-| 4 | Mikrobiom und Reproduzierbarkeit | eine Abbildung, die jemand wiederholt |
+| 4 | Gemeinschaften und Reproduzierbarkeit | eine Abbildung, die jemand wiederholen kann |
 
-Checkpoints **A–D**. Keine fünfte Präsentation.
+Immer derselbe Weg: **Frage → Daten → Modell oder Abbildung → Code**.
 
-## Notebook
+## Danke
 
-**→ [Notebook Woche 14 öffnen](notebook.html)** · Entwurf
+Danke fürs Mitmachen in diesem Semester.
 
-Eine Fragestellung, eine Hauptabbildung, Einschränkungen.
+Bestanden ist der Kurs, wenn Sie **mindestens 3 von 4** Checkpoints gemacht haben: Anwesenheit **und** Gespräch in der Gruppe (Kursinfo auf ILIAS).
 
-## Take-home
+## Daten und Literatur
 
-1. Eine Frage, eine Abbildung, eine Grenze.
-2. Nachweis = Dokument, nicht Screenshot.
-3. Anwesenheit: ohne Vortrag kein Checkpoint D.
+:::: {.lit}
+1. **Gorman, K. B., Williams, T. D. & Fraser, W. R. (2014).** Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus *Pygoscelis*). *PLoS ONE* 9(3): e90081. [doi:10.1371/journal.pone.0090081](https://doi.org/10.1371/journal.pone.0090081)
+2. **Horst, A. M., Hill, A. P. & Gorman, K. B. (2020).** palmerpenguins: Palmer Archipelago (Antarctica) penguin data. R-Paket. [doi:10.5281/zenodo.3960218](https://doi.org/10.5281/zenodo.3960218)
+
+Daten: Palmer Station Long Term Ecological Research Program.
+::::
 
 ## Navigation
 
 | | |
 |---|---|
-| Notebook | [Notebook Woche 14](notebook.html) |
+| Checkpoint | [Quarto](notebook.html) · [Rmd](notebook.Rmd) · [R](notebook.R) |
 | Zurück | [← Woche 13](../week-13/slides.html) |
 | Weiter | *Kursende* |
+| Modul | [Modul 4](../../docs/module-04-overview.html) |
+| PDF | [slides.pdf](slides.pdf) · oder Taste **E**, dann Drucken |

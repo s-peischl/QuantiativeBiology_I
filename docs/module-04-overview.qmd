@@ -34,15 +34,15 @@ speichert die Schritte. In Woche 12 kommt ggplot2 dazu, Schicht für Schicht.
 | Woche | Datum | Thema | Fokus |
 |------:|------|--------|--------|
 | **12** | 3. Dez. | Zahl · Bild | Rottensand 2024 einlesen · prüfen · breit zu lang · ggplot Schicht für Schicht |
-| **13** | 10. Dez. | Farbe · Form | Werkstatt: Makeover · Karten · Fallstricke · eigene Frage |
-| **14** | 17. Dez. | Geschichte · Grenze | **Checkpoint D** · das Dokument, nicht der Screenshot |
+| **13** | 10. Dez. | Farbe · Form | Werkstatt: 2019 und 2024 in einer Tabelle · fünf Fragen, fünf Abbildungen · eigene Frage |
+| **14** | 17. Dez. | Ganzes · Teile | **Checkpoint D** · eine Frage, eine Abbildung, **eine** Sache ändern |
 
 Details: [Glossar](glossary.qmd).
 
 ## Was Sie können sollen (am Ende von Woche 14)
 
 - Sagen, was **eine Zeile** einer Tabelle ist
-- Zwei Tabellen über einen **Schlüssel** kombinieren, und vorher prüfen
+- Zu einer Frage die passende **Abbildung** wählen und einen ggplot-Code um **eine** Sache ändern
 - Eine Abbildung aus einem Dokument erzeugen, nicht aus Copy-Paste
 - Eine biologische Frage in **eine** Abbildung übersetzen — und sagen, was sie nicht zeigt (Checkpoint D)
 
@@ -60,7 +60,7 @@ Wer fehlt, kann diesen Checkpoint nicht ablegen (siehe [Kursinfo (PDF)](kursinfo
 **Format:** Teams **bis zu vier** · die Checkpoint-Frage mit dem **R-Notebook** beantworten · eine Hauptabbildung.  
 Keine separate Hausarbeit — die Notebook-Arbeit ist die Vorbereitung.
 
-Thema: eine Frage zu den Rottensand-Daten (eine Art, ein Lebensraum, 2019 und 2024), eine Hauptabbildung aus den Rohdaten.
+Thema: ein neuer, kleiner Datensatz, der in R eingebaut ist. Eine Frage, eine Abbildung mit ggplot wie in den Wochen 12 und 13.
 
 ## Materialien
 

@@ -1,0 +1,119 @@
+---
+title: "Woche 14 — Checkpoint D (R Markdown)"
+subtitle: "Ganzes und Teile"
+author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.height = 4.6, fig.width = 7.5)
+```
+
+<style>
+table { width: auto !important; margin: 1em auto; border-collapse: collapse; }
+th, td { padding: 0.4em 1.2em !important; border: 1px solid #ccc; }
+blockquote { font-size: 1em; border-left: 4px solid #2c7fb8; background: #f2f8fc; padding: 0.6em 1em; }
+</style>
+
+Auf drei Inseln bei der Palmer-Station in der Antarktis hat Kristen Gorman von 2007 bis 2009 Pinguine vermessen. Es sind drei Arten: **Adelie**, **Chinstrap** (Zügelpinguin) und **Gentoo** (Eselspinguin). Für jedes Tier stehen in der Tabelle Art, Insel, Geschlecht und vier Masse, darunter die **Länge** und die **Tiefe** (Höhe) des Schnabels.
+
+**Die Frage:** Haben Pinguine mit einem **längeren** Schnabel einen **flacheren** Schnabel?
+
+**Die Abbildung.** **x-Achse** Schnabellänge (mm), **y-Achse** Schnabeltiefe (mm). Jeder Punkt ist ein Pinguin. Die Gerade ist eine **Trendlinie** wie in Woche 13 (`geom_smooth`).
+
+> **Auftrag**
+>
+>
+> 1. Zeichnen Sie Schnabeltiefe gegen Schnabellänge, mit einer Trendlinie. Steigt sie oder fällt sie?
+> 2. Ändern Sie **eine** Sache: Färben Sie die Punkte nach **Art**.
+> 3. Beantworten Sie die Frage und erklären Sie, warum die zwei Abbildungen verschieden aussehen.
+>
+> Am Schluss steht **eine Frage**. Diese beantworten Sie der Assistenz in 1–2 Minuten mit **einer** Abbildung.
+
+Falls Quarto fehlt: dieses `.Rmd` in RStudio öffnen und **Knit** drücken. Noch einfacher: die reine R-Datei [`notebook.R`](notebook.R).
+
+# 0 · Daten
+
+Die Tabelle `penguins` ist in R schon eingebaut (ab R 4.5). Sie müssen nichts herunterladen.
+
+```{r}
+library(ggplot2)
+if (!exists("penguins")) penguins <- read.csv("data/penguins.csv", stringsAsFactors = TRUE)
+head(penguins)
+```
+
+Ältere R-Versionen kennen `penguins` noch nicht. Dann liest die zweite Zeile die Datei `penguins.csv` aus dem Ordner `data` ([hier herunterladen](data/penguins.csv)).
+
+**Eine Zeile** ist ein Pinguin.
+
+| Spalte | Bedeutung |
+|---|---|
+| `species` | Art: Adelie, Chinstrap, Gentoo |
+| `island` | Insel: Biscoe, Dream, Torgersen |
+| `bill_len`, `bill_dep` | Länge und Tiefe des Schnabels (mm) |
+| `flipper_len` | Länge der Flosse (mm) |
+| `body_mass` | Gewicht (g) |
+| `sex`, `year` | Geschlecht, Jahr der Messung |
+
+Bei wenigen Tieren fehlt ein Wert (`NA`). ggplot lässt diese Punkte weg.
+
+```{r}
+table(penguins$species)
+```
+
+# 1 · Eine Abbildung
+
+```{r, fig.height=4.5, fig.width=7}
+ggplot(penguins, aes(x = bill_len, y = bill_dep)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Schnabellaenge (mm)", y = "Schnabeltiefe (mm)") +
+  theme_bw()
+```
+
+> **F1**
+>
+> Steigt die Trendlinie oder fällt sie? Was heisst das in Worten für Schnabellänge und Schnabeltiefe?
+
+# 2 · Eine Sache ändern
+
+**Anweisung:** Kopieren Sie den Code von oben in den Block unten. Ändern Sie **nur** die erste Zeile: Schreiben Sie `colour = species` in `aes(...)`.
+
+```{r}
+# hier den Code von Teil 1 einsetzen und colour = species ergänzen:
+
+```
+
+> **F2**
+>
+> Wie viele Trendlinien sehen Sie jetzt? Steigen sie oder fallen sie?
+
+# 3 · Die Frage
+
+> **Haben Pinguine mit einem längeren Schnabel einen flacheren Schnabel?**
+>
+>
+> **a)** Die zwei Abbildungen sagen Verschiedenes. Welche beantwortet die Frage, und für welche Pinguine?
+>
+> **b)** Warum fällt die Linie, wenn man alle Arten zusammennimmt? Tipp: Wo liegen die Gentoo-Pinguine in der Abbildung?
+>
+> **c)** Erinnern Sie sich an Woche 13, Frage 4 (mehr Heuschrecken, wo viel Gras ist). Was könnte dort dasselbe Problem sein?
+
+# 4 · Bonus
+
+> **Bonus: Männchen und Weibchen**
+>
+>
+> Ändern Sie in Ihrer Abbildung aus Teil 2 wieder **eine** Sache: `colour = sex` statt `colour = species`, und fügen Sie `facet_wrap(~ species)` hinzu.
+>
+> 1. Wer hat den grösseren Schnabel, Männchen oder Weibchen?
+> 2. Steigt die Linie auch innerhalb eines Geschlechts?
+
+---
+
+*Daten: Gorman, Williams & Fraser (2014), PLoS ONE 9: e90081; Palmer Station LTER. In R als `penguins` (ab R 4.5), aus dem Paket palmerpenguins (Horst, Hill & Gorman 2020).*

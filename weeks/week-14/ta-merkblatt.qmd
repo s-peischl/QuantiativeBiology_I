@@ -1,0 +1,58 @@
+---
+title: "Checkpoint D — Merkblatt Assistenz"
+subtitle: "Woche 14 · Ganzes und Teile"
+format:
+  pdf:
+    geometry: "margin=2cm"
+    fig-pos: "H"
+---
+
+**Nicht für Studierende.** Ablauf: eine Abbildung mit Trendlinie → **eine** Sache ändern (`colour = species`) → eine Frage (a–c). Teams bis 4 · Notebook (Quarto / Rmd / `notebook.R`) · Gespräch 1–2 Minuten pro Gruppe
+
+**Kurz:** Über alle Pinguine zusammen **fällt** die Trendlinie: längerer Schnabel, flacherer Schnabel. Innerhalb **jeder** Art **steigt** sie: längerer Schnabel, auch tieferer Schnabel. Die fallende Linie kommt daher, dass die Arten verschieden sind: Gentoo haben lange, **flache** Schnäbel, Adelie kurze, tiefe. Mischt man die Arten, entsteht ein Trend, den es in keiner Art gibt (*Simpson-Paradox*). Die Frage ist darum für Pinguine einer Art mit «nein» zu beantworten.
+
+## 1 · Check (Bestanden?)
+
+- [ ] **Eine Abbildung** gezeigt, nach Art gefärbt (drei Linien)
+- [ ] **a:** Innerhalb einer Art: Nein, längere Schnäbel sind eher **tiefer**. Die fallende Linie gilt nur für alle Arten zusammen.
+- [ ] **b:** begründet: Die Arten liegen an verschiedenen Orten der Abbildung; Gentoo rechts unten (lang und flach), Adelie links oben (kurz und tief).
+- [ ] **c:** Übertrag in eigenen Worten: Auch in Woche 13 können Lebensräume gemischt sein (Steppe hat viel Gras **und** viele Heuschrecken).
+
+Bestanden, wenn die Gruppe sagen kann, **warum** die zwei Abbildungen verschieden aussehen. Das Wort «Simpson» ist nicht nötig.
+
+## 2 · Erwartete Antworten
+
+![Links Teil 1, rechts Teil 2.](ta-figs/zwei_abbildungen.png){width=100%}
+
+**Steigungen** (Schnabeltiefe pro mm Schnabellänge, `lm`):
+
+| | Steigung |
+|---|---|
+| alle zusammen | −0.08 (fällt) |
+| Adelie | +0.18 |
+| Chinstrap | +0.22 |
+| Gentoo | +0.21 |
+
+Exakte Zahlen sind nicht gefragt, nur die Richtung.
+
+**Mittelwerte** (mm): Adelie 38.8 lang / 18.3 tief; Chinstrap 48.8 / 18.4; Gentoo 47.5 / 15.0.
+
+**b — Warum.** Die Linie über alle Tiere verbindet vor allem die **Arten** miteinander: von Adelie (kurz, tief) zu Gentoo (lang, flach). Innerhalb einer Art haben grössere Tiere einfach einen grösseren Schnabel, in beide Richtungen.
+
+**c — Woche 13.** Die Gras-Trendlinie mischt Aue, Steppe und Wald. Steigt sie, kann das heissen: Lebensräume mit viel Gras haben mehr Heuschrecken, nicht unbedingt, dass mehr Gras auf derselben Fläche mehr Tiere bringt. Gute Antwort: «Erst nach Lebensraum färben oder aufteilen.»
+
+**Vorsicht mit Biologie:** Warum Gentoo flachere Schnäbel haben, beantwortet der Datensatz nicht. Gruppen, die über Nahrung spekulieren, sollen das als Vermutung sagen.
+
+## 3 · Häufige Probleme
+
+- **`object 'penguins' not found`:** R älter als 4.5. Die Zeile mit `read.csv("data/penguins.csv", ...)` ausführen; die Datei muss im Ordner `data` neben dem Notebook liegen. Sonst Working Directory setzen (Session → Set Working Directory → To Source File Location).
+- **`colour = species` ausserhalb von `aes()`** gibt einen Fehler oder alles in einer Farbe. Es muss **in** `aes(...)` stehen.
+- **Nur eine Linie trotz Farbe:** `colour` steht nur in `geom_point(aes(...))`, nicht in `ggplot(aes(...))`. Dann gilt die Farbe nicht für `geom_smooth`.
+- **Warnung `Removed 2 rows`:** zwei Pinguine ohne Masse. Harmlos.
+- **Teil 1 übersprungen:** Ohne die erste Abbildung sieht die Gruppe den Widerspruch nicht. Beide zeigen lassen.
+
+## 4 · Nachfragen für schnelle Gruppen
+
+- **Bonus im Notebook:** `colour = sex`, `facet_wrap(~ species)`. Männchen haben in jeder Art längere **und** tiefere Schnäbel (z. B. Gentoo: Weibchen 45.6 / 14.2 mm, Männchen 49.5 / 15.7 mm). Innerhalb eines Geschlechts und einer Art ist die Linie meist nur noch leicht steigend (Adelie-Männchen fast flach). Auch ein Teil des Trends innerhalb der Art kommt also vom Mischen der Geschlechter.
+- **Was wäre die richtige Abbildung für «Unterscheiden sich die Arten?»** Boxen pro Art (`geom_boxplot`, `x = species`).
+- **Gilt das auch für Flosse und Gewicht?** `x = flipper_len, y = body_mass`: Dort steigt die Linie gesamt **und** in jeder Art. Nicht jedes Mischen dreht den Trend um.

@@ -40,7 +40,7 @@ format:
 | 11 | Do., **26. Nov. 2026**, 08:15–10:00 Uhr | Wolke · Fortbestand · **Checkpoint C** |
 | 12 | Do., **3. Dez. 2026**, 08:15–10:00 Uhr | Zahl · Bild |
 | 13 | Do., **10. Dez. 2026**, 08:15–10:00 Uhr | Abbildung · Auswahl |
-| 14 | Do., **17. Dez. 2026**, 08:15–10:00 Uhr | Geschichte · Grenze · **Checkpoint D** |
+| 14 | Do., **17. Dez. 2026**, 08:15–10:00 Uhr | Ganzes · Teile · **Checkpoint D** |
 
 ### Biologischer Bogen
 
@@ -248,7 +248,7 @@ Dieselbe Programmierlogik wie zuvor; neues Untersuchungsobjekt = **Zufall in $p$
 
 Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand** (Pfynwald, Wallis), gezählt im Feldpraktikum Conservation Biology der Universität Bern, **2019 und 2024** auf denselben Plots. Der Engpass ist nicht das Modell: zwei Dateien, eine Frage, eine Abbildung, die jemand anderes **noch einmal erzeugen** kann.
 
-**Didaktischer Bogen:** Zahl und Bild → Farbe und Form (Werkstatt) → Geschichte und Grenze (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
+**Didaktischer Bogen:** Zahl und Bild → Farbe und Form (Werkstatt) → Ganzes und Teile (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
 
 ### Woche 12 — Zahl und Bild
 **Wann:** Do., 3. Dez. 2026, 08:15–10:00 Uhr  
@@ -264,23 +264,19 @@ Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand*
 
 ### Woche 13 — Farbe und Form
 **Wann:** Do., 10. Dez. 2026, 08:15–10:00 Uhr  
-**Materialien:** folgt
 
-- **Sitzung:** ~40 min Vorlesung + ~50 min Werkstatt
-- Eine Frage, eine Abbildung: dieselben Daten, drei Fragen
-- Makeover: von der Standard-Abbildung zu Titel = Aussage, jeder Punkt sichtbar, Farbe mit Bedeutung
-- Karten aus Koordinaten, sechs kleine Karten, «gekommen, geblieben, verschwunden»
-- Fallstricke: Zählen ist eine Stichprobe, Teams und Orte vermischt, Uhrzeit als Text, Farben
-- Reproduzierbar: Abbildung als Funktion plus `png()`. Bonus: ggplot2
-- Eigene Frage: eine Abbildung, ein Satz, was sie **nicht** zeigt
+- **Sitzung:** ~25 min Vorlesung + ~65 min Werkstatt
+- 2019 und 2024 fertig in einer Tabelle; wie sie entstand (Woche-12-Schritte, `rbind`), nur kurz
+- Welche Abbildung für welche Frage: Punkte mit Mittelwert, Balken, Farbfeld, Karte, Trendlinie
+- Fünf Fragen, fünf Abbildungen: Code ausführen, lesen, **eine** Sache ändern
+- Eigene Frage: eine Abbildung, ein Titel als Aussage, ein Satz, was sie **nicht** zeigt
 
-### Woche 14 — Geschichte und Grenze + **Checkpoint D**
+### Woche 14 — Ganzes und Teile + **Checkpoint D**
 **Wann:** Do., 17. Dez. 2026, 08:15–10:00 Uhr  
-**Materialien:** folgt
 
-- Eine Frage, **eine** Hauptabbildung, was sie **nicht** zeigt
-- Das abgegebene Ding ist das **Dokument** (Projekt + Daten + Notebook), nicht ein Screenshot
-- Kurze Synthese A–D: Dynamik → Vektoren → Zufall → Reproduzierbarkeit
+- Neuer, kleiner Datensatz, in R eingebaut: Pinguine der Palmer-Station (Gorman et al. 2014)
+- Eine Frage, **eine** Abbildung mit Trendlinie, dann **eine** Sache ändern
+- Kurzer Rückblick auf das Semester: Dynamik → Vektoren → Zufall → Reproduzierbarkeit
 - **Präsenzpflicht** — siehe [Modul 4](module-04-overview.qmd)
 
 ---
