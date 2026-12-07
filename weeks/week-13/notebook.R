@@ -7,11 +7,11 @@
 #
 # Die Frage fuer heute: Leben die Arten 2024 noch dort, wo sie 2019 lebten? Und wie zeigt man das so, dass man es auf einen Blick sieht?
 #
-# Auftrag
+# Aufbau
 #
-# 1. Daten laden und anschauen (ca. 10 min).
-# 2. Fuenf Fragen, fuenf Abbildungen (ca. 40 min). Machen Sie mindestens drei. Der Code steht schon da. Sie fuehren ihn aus, lesen die Abbildung und aendern eine Sache.
-# 3. Ihre Abbildung (Rest der Zeit): eine eigene Frage, eine Abbildung, ein Titel, der die Aussage sagt.
+# 1. Daten laden und anschauen.
+# 2. Fuenf Fragen, fuenf Abbildungen. Der Code steht schon da: ausfuehren, die Abbildung lesen, eine Sache aendern. Nehmen Sie die Fragen, die Sie interessieren.
+# 3. Ihre Abbildung: eine eigene Frage, eine Abbildung, ein Titel, der die Aussage sagt.
 #
 # ===========================================================================
 # 0 - Daten laden

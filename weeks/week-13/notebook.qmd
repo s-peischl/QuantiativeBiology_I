@@ -22,12 +22,12 @@ Letzte Woche haben Sie die Heuschrecken von **2024** geladen, in eine lange Tabe
 
 **Die Frage für heute:** Leben die Arten 2024 noch dort, wo sie 2019 lebten? Und wie zeigt man das so, dass man es auf einen Blick sieht?
 
-::: {.callout-important}
-## Auftrag
+::: {.callout-note}
+## Aufbau
 
-1. **Daten laden und anschauen** (ca. 10 min).
-2. **Fünf Fragen, fünf Abbildungen** (ca. 40 min). Machen Sie **mindestens drei**. Der Code steht schon da. Sie führen ihn aus, lesen die Abbildung und ändern **eine** Sache.
-3. **Ihre Abbildung** (Rest der Zeit): eine eigene Frage, eine Abbildung, ein Titel, der die Aussage sagt.
+1. **Daten laden und anschauen.**
+2. **Fünf Fragen, fünf Abbildungen.** Der Code steht schon da: ausführen, die Abbildung lesen, **eine** Sache ändern. Nehmen Sie die Fragen, die Sie interessieren.
+3. **Ihre Abbildung:** eine eigene Frage, eine Abbildung, ein Titel, der die Aussage sagt.
 :::
 
 Andere Formate: [R Markdown](notebook.Rmd) · [nur R](notebook.R)
