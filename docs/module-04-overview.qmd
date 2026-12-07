@@ -11,9 +11,9 @@ format:
 **Eine Seite Überblick** · Quantitative Biologie I · HS 2026
 
 ::: {.callout-note}
-## Wochen 12 und 13 sind online
+## Wochen 12 bis 14 sind online
 
-Woche 14 erscheint hier, sobald sie frei gegeben ist.
+Alle Materialien von Modul 4 sind freigegeben.
 :::
 
 ## Was ist Modul 4?
@@ -68,6 +68,6 @@ Thema: ein neuer, kleiner Datensatz, der in R eingebaut ist. Eine Frage, eine Ab
 |------:|--------|----------|
 | 12 | [Folien](../weeks/week-12/slides.qmd) · [PDF](../weeks/week-12/slides.pdf) | [Notebook](../weeks/week-12/notebook.qmd) · [Rmd](../weeks/week-12/notebook.Rmd) · [R](../weeks/week-12/notebook.R) |
 | 13 | [Folien](../weeks/week-13/slides.qmd) · [PDF](../weeks/week-13/slides.pdf) | [Notebook](../weeks/week-13/notebook.qmd) · [Rmd](../weeks/week-13/notebook.Rmd) · [R](../weeks/week-13/notebook.R) |
-| 14 | folgt | folgt |
+| 14 | [Folien](../weeks/week-14/slides.qmd) · [PDF](../weeks/week-14/slides.pdf) | [Checkpoint](../weeks/week-14/notebook.qmd) · [Rmd](../weeks/week-14/notebook.Rmd) · [R](../weeks/week-14/notebook.R) |
 
 Zurück: [Start](../index.qmd) · [Modul 3](module-03-overview.qmd) · [Kursinfo (PDF)](kursinfo.pdf)

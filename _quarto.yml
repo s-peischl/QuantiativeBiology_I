@@ -29,6 +29,9 @@ project:
     - weeks/week-13/notebook.Rmd
     - weeks/week-13/notebook.R
     - weeks/week-13/data/rottensand_2019_2024.csv
+    - weeks/week-14/notebook.Rmd
+    - weeks/week-14/notebook.R
+    - weeks/week-14/data/penguins.csv
   render:
     - index.qmd
     - docs/module-01-overview.qmd
@@ -64,6 +67,8 @@ project:
     - weeks/week-12/notebook.qmd
     - weeks/week-13/slides.qmd
     - weeks/week-13/notebook.qmd
+    - weeks/week-14/slides.qmd
+    - weeks/week-14/notebook.qmd
 
 lang: de
 
@@ -105,6 +110,8 @@ website:
             text: "Woche 12"
           - href: weeks/week-13/slides.qmd
             text: "Woche 13"
+          - href: weeks/week-14/slides.qmd
+            text: "Woche 14"
       - text: Notebooks
         menu:
           - href: weeks/week-02/notebook.qmd
@@ -131,6 +138,8 @@ website:
             text: "Woche 12"
           - href: weeks/week-13/notebook.qmd
             text: "Woche 13"
+          - href: weeks/week-14/notebook.qmd
+            text: "Woche 14"
 
 # Do NOT set project-level format: html here.
 # That overrides slide decks. HTML pages declare format in their own YAML;
