@@ -40,7 +40,7 @@ format:
 | 11 | Do., **26. Nov. 2026**, 08:15–10:00 Uhr | Wolke · Fortbestand · **Checkpoint C** |
 | 12 | Do., **3. Dez. 2026**, 08:15–10:00 Uhr | Zahl · Bild |
 | 13 | Do., **10. Dez. 2026**, 08:15–10:00 Uhr | Abbildung · Auswahl |
-| 14 | Do., **17. Dez. 2026**, 08:15–10:00 Uhr | Ganzes · Teile · **Checkpoint D** |
+| 14 | Do., **17. Dez. 2026**, 08:15–10:00 Uhr | Schein · Sein · **Checkpoint D** |
 
 ### Biologischer Bogen
 
@@ -248,7 +248,7 @@ Dieselbe Programmierlogik wie zuvor; neues Untersuchungsobjekt = **Zufall in $p$
 
 Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand** (Pfynwald, Wallis), gezählt im Feldpraktikum Conservation Biology der Universität Bern, **2019 und 2024** auf denselben Plots. Der Engpass ist nicht das Modell: zwei Dateien, eine Frage, eine Abbildung, die jemand anderes **noch einmal erzeugen** kann.
 
-**Didaktischer Bogen:** Zahl und Bild → Form und Farbe (Werkstatt) → Ganzes und Teile (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
+**Didaktischer Bogen:** Zahl und Bild → Form und Farbe (Werkstatt) → Schein und Sein (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
 
 ### Woche 12 — Zahl und Bild
 **Wann:** Do., 3. Dez. 2026, 08:15–10:00 Uhr  
@@ -271,7 +271,7 @@ Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand*
 - Fünf Fragen, fünf Abbildungen: Code ausführen, lesen, **eine** Sache ändern
 - Eigene Frage: eine Abbildung, ein Titel als Aussage, ein Satz, was sie **nicht** zeigt
 
-### Woche 14 — Ganzes und Teile + **Checkpoint D**
+### Woche 14 — Schein und Sein + **Checkpoint D**
 **Wann:** Do., 17. Dez. 2026, 08:15–10:00 Uhr  
 
 - Neuer, kleiner Datensatz, in R eingebaut: Pinguine der Palmer-Station (Gorman et al. 2014)

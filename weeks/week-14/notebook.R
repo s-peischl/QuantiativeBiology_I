@@ -1,5 +1,5 @@
 # Woche 14 - Notebook (nur R)
-# Ganzes und Teile: Checkpoint D, Pinguine: Schnabeltiefe gegen Schnabellaenge, dann nach Art faerben
+# Schein und Sein: Checkpoint D, Pinguine: Schnabeltiefe gegen Schnabellaenge, dann nach Art faerben
 # In RStudio: Working Directory = Ordner dieser Datei, dann Zeile fuer Zeile ausfuehren.
 # Quarto: notebook.qmd. Knit ohne Quarto: notebook.Rmd.
 

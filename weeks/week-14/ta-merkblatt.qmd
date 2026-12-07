@@ -1,6 +1,6 @@
 ---
 title: "Checkpoint D — Merkblatt Assistenz"
-subtitle: "Woche 14 · Ganzes und Teile"
+subtitle: "Woche 14 · Schein und Sein"
 format:
   pdf:
     geometry: "margin=2cm"

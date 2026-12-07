@@ -1,6 +1,6 @@
 ---
 title: "Woche 14 — Checkpoint D"
-subtitle: "Ganzes und Teile"
+subtitle: "Schein und Sein"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 lang: de
 format:

@@ -1,6 +1,6 @@
 ---
 title: "Woche 14 — Checkpoint D (R Markdown)"
-subtitle: "Ganzes und Teile"
+subtitle: "Schein und Sein"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 output:
   html_document:
