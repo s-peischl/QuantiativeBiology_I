@@ -363,14 +363,6 @@ Speichern: `ggsave("steppe.png", width = 8, height = 4)`.
 - Die *viridis*-Skalen sind so gebaut, dass man sie auch mit Rot-Grün-Schwäche und in Schwarz-Weiss lesen kann.
 - Gleiche Bedeutung, gleiche Farbe: 2024 ist in jeder Abbildung orange.
 
-## Zwei Fallstricke
-
-**Zählen ist eine Stichprobe.** Gleiche Fläche, gleiche Methode, und trotzdem andere Zahlen (Woche 9). Ein kleiner Unterschied zwischen 2019 und 2024 kann Zufall sein.
-
-**Wer zählt?** Verschiedene Teams zählen verschieden genau, und sie sind nicht alle an denselben Orten. Ein Unterschied zwischen Teams kann ein Unterschied zwischen Lebensräumen sein.
-
-Darum gehört zu jeder Abbildung ein Satz: **Was zeigt sie nicht?**
-
 # Werkstatt
 
 ## Notebook (~65 min)
