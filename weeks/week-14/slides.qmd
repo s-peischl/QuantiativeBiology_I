@@ -58,7 +58,7 @@ Heute ist **Checkpoint D**, der letzte.
 
 Sie müssen **anwesend sein** und in der Gruppe Ihre Antwort erklären (nicht an der Tafel).
 
-**Wenig Code:** eine Abbildung mit ggplot wie in den Wochen 12 und 13, und **ein** Wort ergänzen.
+**Wenig Code:** Die Abbildung ist fertig. Sie ergänzen nur `colour = species`.
 
 [Modul 4](../../docs/module-04-overview.html) · Kursinfo auf ILIAS
 :::
@@ -126,8 +126,8 @@ Eine Frage, **eine** Abbildung: Schnabeltiefe gegen Schnabellänge, mit einer Tr
 
 **→ [Checkpoint D öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
 
-1. **Eine Abbildung:** `bill_dep` gegen `bill_len`, mit Trendlinie. Steigt sie oder fällt sie?
-2. **Eine Sache ändern:** `colour = species` in `aes(...)`.
+1. **Die erste Abbildung ist fertig:** Code ausführen, das Bild in **einem Satz** beschreiben.
+2. **Eine Sache ändern:** `colour = species` in `aes(...)`. Was ändert sich? Wieder **ein Satz**.
 3. **Die Frage beantworten:** Welche Abbildung stimmt, und warum sehen sie verschieden aus?
 
 Bonus: Männchen und Weibchen.

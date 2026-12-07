@@ -11,8 +11,8 @@
 #
 # Auftrag
 #
-# 1. Zeichnen Sie Schnabeltiefe gegen Schnabellaenge, mit einer Trendlinie. Steigt sie oder faellt sie?
-# 2. Aendern Sie eine Sache: Faerben Sie die Punkte nach Art.
+# 1. Die erste Abbildung ist fertig. Fuehren Sie den Code aus und beschreiben Sie das Bild in einem Satz.
+# 2. Aendern Sie eine Sache: colour = species. Was aendert sich?
 # 3. Beantworten Sie die Frage und erklaeren Sie, warum die zwei Abbildungen verschieden aussehen.
 #
 # Am Schluss steht eine Frage. Diese beantworten Sie der Assistenz in 1-2 Minuten mit einer Abbildung.
@@ -47,8 +47,10 @@ table(penguins$species)
 
 #
 # ===========================================================================
-# 1 - Eine Abbildung
+# 1 - Die erste Abbildung
 # ===========================================================================
+#
+# Fuehren Sie den Code aus. Sie muessen nichts aendern.
 #
 ggplot(penguins, aes(x = bill_len, y = bill_dep)) +
   geom_point(alpha = 0.6) +
@@ -59,21 +61,24 @@ ggplot(penguins, aes(x = bill_len, y = bill_dep)) +
 #
 # F1
 #
-# Steigt die Trendlinie oder faellt sie? Was heisst das in Worten fuer Schnabellaenge und Schnabeltiefe?
+# Beschreiben Sie das Bild in einem Satz: Was passiert mit der Schnabeltiefe, wenn der Schnabel laenger wird?
 #
 # ===========================================================================
-# 2 - Eine Sache aendern
+# 2 - Nach Art faerben
 # ===========================================================================
 #
-# Anweisung: Kopieren Sie den Code von oben in den Block unten. Aendern Sie nur die erste Zeile: Schreiben Sie colour = species in aes(...).
+# Derselbe Code noch einmal. Anweisung: Aendern Sie nur die erste Zeile. Ersetzen Sie aes(x = bill_len, y = bill_dep) durch aes(x = bill_len, y = bill_dep, colour = species).
 #
-# hier den Code von Teil 1 einsetzen und colour = species ergänzen:
-
+ggplot(penguins, aes(x = bill_len, y = bill_dep)) +   # hier colour = species ergaenzen
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Schnabellaenge (mm)", y = "Schnabeltiefe (mm)") +
+  theme_bw()
 
 #
 # F2
 #
-# Wie viele Trendlinien sehen Sie jetzt? Steigen sie oder fallen sie?
+# Was aendert sich? Beschreiben Sie das neue Bild wieder in einem Satz. Wie viele Linien gibt es jetzt, und wohin zeigen sie?
 #
 # ===========================================================================
 # 3 - Die Frage
@@ -83,7 +88,7 @@ ggplot(penguins, aes(x = bill_len, y = bill_dep)) +
 #
 # a) Die zwei Abbildungen sagen Verschiedenes. Welche beantwortet die Frage, und fuer welche Pinguine?
 #
-# b) Warum faellt die Linie, wenn man alle Arten zusammennimmt? Tipp: Wo liegen die Gentoo-Pinguine in der Abbildung?
+# b) Warum sieht die Linie in Teil 1 anders aus als die Linien in Teil 2? Tipp: Wo liegen die Gentoo-Pinguine in der Abbildung?
 #
 # c) Erinnern Sie sich an Woche 13, Frage 4 (mehr Heuschrecken, wo viel Gras ist). Was koennte dort dasselbe Problem sein?
 #

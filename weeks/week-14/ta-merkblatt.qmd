@@ -7,12 +7,14 @@ format:
     fig-pos: "H"
 ---
 
-**Nicht für Studierende.** Ablauf: eine Abbildung mit Trendlinie → **eine** Sache ändern (`colour = species`) → eine Frage (a–c). Teams bis 4 · Notebook (Quarto / Rmd / `notebook.R`) · Gespräch 1–2 Minuten pro Gruppe
+**Nicht für Studierende.** Ablauf: fertige Abbildung ausführen und **in einem Satz beschreiben** (F1) → `colour = species` ergänzen und die Änderung in einem Satz beschreiben (F2) → eine Frage (a–c). Teams bis 4 · Notebook (Quarto / Rmd / `notebook.R`) · Gespräch 1–2 Minuten pro Gruppe
 
 **Kurz:** Über alle Pinguine zusammen **fällt** die Trendlinie: längerer Schnabel, flacherer Schnabel. Innerhalb **jeder** Art **steigt** sie: längerer Schnabel, auch tieferer Schnabel. Die fallende Linie kommt daher, dass die Arten verschieden sind: Gentoo haben lange, **flache** Schnäbel, Adelie kurze, tiefe. Mischt man die Arten, entsteht ein Trend, den es in keiner Art gibt (*Simpson-Paradox*). Die Frage ist darum für Pinguine einer Art mit «nein» zu beantworten.
 
 ## 1 · Check (Bestanden?)
 
+- [ ] **F1:** ein Satz zur ersten Abbildung, z. B. «Je länger der Schnabel, desto flacher.»
+- [ ] **F2:** ein Satz zur zweiten, z. B. «Jetzt drei Linien, und alle steigen.»
 - [ ] **Eine Abbildung** gezeigt, nach Art gefärbt (drei Linien)
 - [ ] **a:** Innerhalb einer Art: Nein, längere Schnäbel sind eher **tiefer**. Die fallende Linie gilt nur für alle Arten zusammen.
 - [ ] **b:** begründet: Die Arten liegen an verschiedenen Orten der Abbildung; Gentoo rechts unten (lang und flach), Adelie links oben (kurz und tief).
@@ -49,7 +51,8 @@ Exakte Zahlen sind nicht gefragt, nur die Richtung.
 - **`colour = species` ausserhalb von `aes()`** gibt einen Fehler oder alles in einer Farbe. Es muss **in** `aes(...)` stehen.
 - **Nur eine Linie trotz Farbe:** `colour` steht nur in `geom_point(aes(...))`, nicht in `ggplot(aes(...))`. Dann gilt die Farbe nicht für `geom_smooth`.
 - **Warnung `Removed 2 rows`:** zwei Pinguine ohne Masse. Harmlos.
-- **Teil 1 übersprungen:** Ohne die erste Abbildung sieht die Gruppe den Widerspruch nicht. Beide zeigen lassen.
+- **Teil 1 übersprungen** oder kein Satz zu F1: Ohne die erste Beschreibung sieht die Gruppe den Widerspruch nicht. Zuerst F1 sagen lassen.
+- **`colour = species` im zweiten Block nicht ergänzt:** zwei gleiche Bilder. Auf den Kommentar in der ersten Zeile zeigen.
 
 ## 4 · Nachfragen für schnelle Gruppen
 
