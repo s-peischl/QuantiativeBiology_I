@@ -159,6 +159,22 @@ ggplot(heu, aes(x = Jahr, y = Anz_Beobachtungen, colour = Jahr)) +
 
 Jeder Punkt eine Zählung, der Strich der Mittelwert. Schichten: **Geometrie** und **Statistik**.
 
+## 1 · Der Code {.code-slide}
+
+```r
+ggplot(heu, aes(x = factor(Jahr), y = Anz_Beobachtungen,    # Daten, Ästhetik
+                colour = factor(Jahr))) +
+  geom_jitter(alpha = 0.3, width = 0.2) +                   # Geometrie: Punkte
+  stat_summary(fun = mean, geom = "crossbar",               # Statistik: Mittelwert
+               width = 0.6, colour = "black") +
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +                # Facetten: eine pro Art
+  scale_colour_manual(values = jahr_farben, guide = "none") + # Farben
+  labs(x = NULL, y = "Tiere pro Flaeche und Besuch") +      # Beschriftung
+  theme_bw()                                                # Thema
+```
+
+`geom_jitter` schiebt die Punkte ein wenig zur Seite, damit sie sich nicht verdecken. Notebook: **Frage 1**.
+
 ## 2 · Welche Art lebt wo?
 
 ```{r}
@@ -174,6 +190,22 @@ ggplot(heu, aes(x = habitat.type, y = Anz_Beobachtungen, fill = Jahr)) +
 ```
 
 Balken zeigen nur den **Mittelwert**. Man sieht nicht, wie stark die Zählungen streuen.
+
+## 2 · Der Code {.code-slide}
+
+```r
+ggplot(heu, aes(x = habitat.type, y = Anz_Beobachtungen,    # Daten, Ästhetik
+                fill = factor(Jahr))) +
+  stat_summary(fun = mean, geom = "col",                    # Statistik, Geometrie:
+               position = "dodge") +                        #   Mittelwert als Balken
+  facet_wrap(~ Heuschrecken_Art, nrow = 1) +                # Facetten
+  scale_fill_manual(values = jahr_farben) +                 # Farben
+  labs(x = NULL, y = "Mittel pro Flaeche und Besuch",       # Beschriftung
+       fill = "Jahr") +
+  theme_bw()                                                # Thema
+```
+
+`position = "dodge"` stellt die zwei Jahre **nebeneinander** statt aufeinander. Notebook: **Frage 2**.
 
 ## 3 · Dasselbe als Farbfeld
 
@@ -191,6 +223,25 @@ ggplot(mittel, aes(x = habitat.type, y = Heuschrecken_Art, fill = Anz_Beobachtun
 ```
 
 Dieselben Mittelwerte als **Farbe**. Gut, wenn es viele sind: *Calliptamus* ist die Steppen-Art, in beiden Jahren.
+
+## 3 · Der Code {.code-slide}
+
+```r
+# zuerst die Mittelwerte: eine Zeile pro Art, Lebensraum und Jahr
+mittel <- aggregate(Anz_Beobachtungen ~ Heuschrecken_Art + habitat.type + Jahr,
+                    data = heu, FUN = mean)
+
+ggplot(mittel, aes(x = habitat.type, y = Heuschrecken_Art,  # Daten, Ästhetik
+                   fill = Anz_Beobachtungen)) +
+  geom_tile(colour = "white") +                             # Geometrie: Kacheln
+  geom_text(aes(label = round(Anz_Beobachtungen, 1))) +     # Zahl in jede Kachel
+  facet_wrap(~ Jahr) +                                      # Facetten: ein Jahr
+  scale_fill_gradient(low = "white", high = "#d35400") +    # Farbskala für Zahlen
+  labs(x = NULL, y = NULL, fill = "Mittel") +
+  theme_minimal()
+```
+
+`geom_tile` braucht **einen** Wert pro Kachel. Darum rechnet `aggregate` zuerst den Mittelwert.
 
 ## 4 · Wo im Gebiet?
 
@@ -211,6 +262,24 @@ ggplot(heu[heu$Heuschrecken_Art == "Calliptamus italicus", ],
 
 Die Koordinaten machen aus der Tabelle eine **Karte**. Schicht: **Koordinaten** (`coord_equal`).
 
+## 4 · Der Code {.code-slide}
+
+```r
+welche <- "Calliptamus italicus"                  # hier eine andere Art eintragen
+karte <- heu[heu$Heuschrecken_Art == welche, ]    # nur diese Art (Woche 7: filtern)
+
+ggplot(karte, aes(x = Xcoo, y = Ycoo,             # Daten, Ästhetik: Ort ...
+                  size = Anz_Beobachtungen)) +    # ... und Grösse = Anzahl
+  geom_point(alpha = 0.3, colour = "#d35400") +   # Geometrie
+  facet_wrap(~ Jahr, ncol = 1) +                  # Facetten: Jahre untereinander
+  scale_size_area(max_size = 8) +                 # Fläche des Kreises ~ Anzahl
+  coord_equal() +                                 # Koordinaten: wie auf einer Karte
+  labs(title = welche, size = "Tiere") +
+  theme_void()                                    # Thema: ohne Achsen
+```
+
+Notebook: **Frage 3**. Auf der Folie zusätzlich `colour = habitat.type`.
+
 ## 5 · Hängen zwei Zahlen zusammen?
 
 ```{r}
@@ -227,6 +296,23 @@ ggplot(heu, aes(x = grass, y = Anz_Beobachtungen, colour = Jahr)) +
 ```
 
 Eine **Trendlinie** (`geom_smooth`). Sie zeigt einen Zusammenhang, nicht seine Ursache.
+
+## 5 · Der Code {.code-slide}
+
+```r
+ggplot(heu, aes(x = grass, y = Anz_Beobachtungen,           # Daten, Ästhetik
+                colour = factor(Jahr))) +
+  geom_jitter(alpha = 0.3, width = 1, height = 0.2) +       # Geometrie: Punkte
+  geom_smooth(method = "lm", se = FALSE) +                  # Statistik: Gerade
+  facet_wrap(~ Heuschrecken_Art, nrow = 1,                  # Facetten, jede mit
+             scales = "free_y") +                           #   eigener y-Achse
+  scale_colour_manual(values = jahr_farben) +
+  labs(x = "Grasbedeckung (%)",                             # Beschriftung
+       y = "Tiere pro Flaeche und Besuch", colour = "Jahr") +
+  theme_bw()                                                # Thema
+```
+
+`method = "lm"` heisst: eine **Gerade**. `se = FALSE`: ohne grauen Unsicherheitsbereich. Notebook: **Frage 4**.
 
 ## Von der Standard- zur guten Abbildung
 
@@ -246,6 +332,29 @@ standard + gut
 ```
 
 Links, was ggplot von selbst macht. Rechts: Titel = Aussage, lesbare Namen, ruhige Farben. Schicht: **Thema**.
+
+## Standard und gut: der Code {.code-slide}
+
+```r
+steppe <- heu[heu$habitat.type == "Steppe", ]
+
+# links: nur Daten, Ästhetik, Geometrie. Den Rest wählt ggplot.
+ggplot(steppe, aes(x = Heuschrecken_Art, y = Anz_Beobachtungen,
+                   fill = factor(Jahr))) +
+  geom_boxplot()
+
+# rechts: dieselben drei Zeilen, dazu Farben, Drehung, Beschriftung, Thema
+ggplot(steppe, aes(x = Heuschrecken_Art, y = Anz_Beobachtungen,
+                   fill = factor(Jahr))) +
+  geom_boxplot(outlier.alpha = 0.3) +
+  scale_fill_manual(values = c("2019" = "#bdc3c7", "2024" = "#d35400")) +
+  coord_flip() +                                            # Artnamen links, lesbar
+  labs(title = "In der Steppe dominiert Calliptamus",       # Titel = Aussage
+       x = NULL, y = "pro Flaeche und Besuch", fill = "Jahr") +
+  theme_minimal() + theme(axis.text.y = element_text(face = "italic"))
+```
+
+Speichern: `ggsave("steppe.png", width = 8, height = 4)`.
 
 ## Farbe mit Bedeutung
 

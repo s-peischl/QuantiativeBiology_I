@@ -227,7 +227,7 @@ Wählen Sie **eine** Frage und machen Sie **eine** Abbildung. Starten Sie mit de
 
 ```
 
-Speichern Sie die Abbildung und zeigen Sie sie der Assistenz:
+Wenn Sie sie behalten wollen, speichern Sie sie:
 
 ```{r}
 #| eval: false

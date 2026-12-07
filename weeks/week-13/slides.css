@@ -166,3 +166,8 @@
   color: #5d6d7e;
   line-height: 1.25;
 }
+
+/* Code-Folien in Woche 13: ganzer Code lesbar */
+.reveal .code-slide pre { font-size: 0.58em; max-height: none; width: 100%; }
+.reveal .code-slide pre code { max-height: 470px; }
+.reveal .code-slide p { font-size: 0.85em; }

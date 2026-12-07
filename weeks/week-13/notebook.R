@@ -186,7 +186,7 @@ ggplot(heu, aes(x = grass, y = Anz_Beobachtungen, colour = factor(Jahr))) +
 
 
 #
-# Speichern Sie die Abbildung und zeigen Sie sie der Assistenz:
+# Wenn Sie sie behalten wollen, speichern Sie sie:
 #
 # ggsave("meine_abbildung.png", width = 8, height = 4)
 
