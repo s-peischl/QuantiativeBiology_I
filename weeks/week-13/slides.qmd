@@ -369,10 +369,6 @@ Speichern: `ggsave("steppe.png", width = 8, height = 4)`.
 
 **→ [Notebook Woche 13 öffnen](notebook.html)** · [Rmd](notebook.Rmd) · [R](notebook.R)
 
-1. **Daten laden und anschauen:** Was ist eine Zeile?
-2. **Fünf Fragen, fünf Abbildungen**, mindestens drei. Der Code steht da: ausführen, lesen, **eine** Sache ändern.
-3. **Ihre Abbildung:** eine Frage, ein Titel als Aussage, ein Satz, was sie nicht zeigt.
-
 ## Ihre Abbildung
 
 > Die Abbildung zeigt … . Sie zeigt nicht, … .
