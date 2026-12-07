@@ -1,6 +1,6 @@
 ---
 title: "Woche 13 — Notebook (R Markdown)"
-subtitle: "Farbe und Form"
+subtitle: "Form und Farbe"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 output:
   html_document:

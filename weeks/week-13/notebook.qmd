@@ -1,6 +1,6 @@
 ---
 title: "Woche 13 — Notebook"
-subtitle: "Farbe und Form"
+subtitle: "Form und Farbe"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 lang: de
 format:

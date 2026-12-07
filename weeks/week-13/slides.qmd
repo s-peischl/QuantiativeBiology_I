@@ -1,6 +1,6 @@
 ---
 title: "Woche 13 — Abbildungs-Werkstatt"
-subtitle: "Farbe und Form"
+subtitle: "Form und Farbe"
 author: "Stephan Peischl, Loraine Hablützel und Emma Ochsner"
 format:
   revealjs:

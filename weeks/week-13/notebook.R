@@ -1,5 +1,5 @@
 # Woche 13 - Notebook (nur R)
-# Farbe und Form: beide Jahre Rottensand in einer Tabelle, fuenf Fragen mit Abbildungen, dann Ihre eigene
+# Form und Farbe: beide Jahre Rottensand in einer Tabelle, fuenf Fragen mit Abbildungen, dann Ihre eigene
 # In RStudio: Working Directory = Ordner dieser Datei, dann Zeile fuer Zeile ausfuehren.
 # Quarto: notebook.qmd. Knit ohne Quarto: notebook.Rmd.
 

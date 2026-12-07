@@ -248,7 +248,7 @@ Dieselbe Programmierlogik wie zuvor; neues Untersuchungsobjekt = **Zufall in $p$
 
 Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand** (Pfynwald, Wallis), gezählt im Feldpraktikum Conservation Biology der Universität Bern, **2019 und 2024** auf denselben Plots. Der Engpass ist nicht das Modell: zwei Dateien, eine Frage, eine Abbildung, die jemand anderes **noch einmal erzeugen** kann.
 
-**Didaktischer Bogen:** Zahl und Bild → Farbe und Form (Werkstatt) → Ganzes und Teile (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
+**Didaktischer Bogen:** Zahl und Bild → Form und Farbe (Werkstatt) → Ganzes und Teile (Checkpoint D). Kurze Semestersynthese in derselben Sitzung.
 
 ### Woche 12 — Zahl und Bild
 **Wann:** Do., 3. Dez. 2026, 08:15–10:00 Uhr  
@@ -262,7 +262,7 @@ Rückkehr zur **Ökologie**, mit echten Felddaten: Heuschrecken im **Rottensand*
 - ggplot2 Schicht für Schicht (Daten, Zuordnung, Geometrie, Facetten, Statistik, Thema), dann die eigene Abbildung
 - Excel vs Skript: Excel kann plotten, speichert den Klickpfad nicht
 
-### Woche 13 — Farbe und Form
+### Woche 13 — Form und Farbe
 **Wann:** Do., 10. Dez. 2026, 08:15–10:00 Uhr  
 
 - **Sitzung:** ~25 min Vorlesung + ~65 min Werkstatt
