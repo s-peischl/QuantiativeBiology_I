@@ -39,14 +39,13 @@ Andere Formate: [R Markdown](notebook.Rmd) · [nur R](notebook.R)
 # 0 · Daten
 
 Die Tabelle `penguins` ist in R schon eingebaut (ab R 4.5). Sie müssen nichts herunterladen.
+Ältere R-Versionen kennen `penguins` noch nicht. Dann liest die zweite Zeile die Datei `penguins.csv` aus dem Ordner `data` ([hier herunterladen](data/penguins.csv)).
 
 ```{r}
 library(ggplot2)
-if (!exists("penguins")) penguins <- read.csv("data/penguins.csv", stringsAsFactors = TRUE)
+if (!exists("penguins")) penguins <- read.csv("data/penguins.csv", stringsAsFactors = TRUE) # testet ob "penguins" existiert; sonst werden die Daten von Ihrem Computer geladen
 head(penguins)
 ```
-
-Ältere R-Versionen kennen `penguins` noch nicht. Dann liest die zweite Zeile die Datei `penguins.csv` aus dem Ordner `data` ([hier herunterladen](data/penguins.csv)).
 
 **Eine Zeile** ist ein Pinguin.
 
@@ -94,7 +93,9 @@ Derselbe Code noch einmal. **Anweisung:** Ändern Sie **nur** die erste Zeile. E
 ggplot(penguins, aes(x = bill_len, y = bill_dep)) +   # hier colour = species ergaenzen
   geom_point(alpha = 0.6) +
   geom_smooth(method = "lm", se = FALSE) +
-  labs(x = "Schnabellaenge (mm)", y = "Schnabeltiefe (mm)") +
+  labs(x = "Schnabellaenge (mm)", y = "Schnabeltiefe (mm)",
+       title = "Ihr aussagekräftiger Titel",
+       caption = "Ihre Beschreibung; 1 Satz zum Vergleich innerhalb der Arten, 1 Satz zum Vergleich zwischen den Arten") +
   theme_bw()
 ```
 
@@ -124,6 +125,7 @@ Was ändert sich? Beschreiben Sie das neue Bild wieder in **einem Satz**. Wie vi
 
 1. Wer hat den grösseren Schnabel, Männchen oder Weibchen?
 2. Steigt die Linie auch innerhalb eines Geschlechts?
+3. Hier zeigt ggplot auch Pinguine an, die in der `sex` Spalte `NA` enthalten. Könnten wir dort das Geschlecht ableiten? 
 :::
 
 ---

@@ -128,7 +128,7 @@ Eine Frage, **eine** Abbildung: Schnabeltiefe gegen Schnabellänge, mit einer Tr
 
 1. **Die erste Abbildung ist fertig:** Code ausführen, das Bild in **einem Satz** beschreiben.
 2. **Eine Sache ändern:** `colour = species` in `aes(...)`. Was ändert sich? Wieder **ein Satz**.
-3. **Die Frage beantworten:** Welche Abbildung stimmt, und warum sehen sie verschieden aus?
+3. **Die Frage beantworten:** Warum sehen die beiden Abbildungen verschieden aus? Welche beantwortet die Frage besser?
 
 Bonus: Männchen und Weibchen.
 
@@ -138,7 +138,7 @@ Zeigen Sie der Assistenz **eine** Abbildung und beantworten Sie die Frage:
 
 > **Haben Pinguine mit einem längeren Schnabel einen flacheren Schnabel?**
 
-Ihre Antwort, welche Abbildung sie zeigt, und warum das biologisch Sinn ergibt.
+Ihre Antwort, Ihre gewählte Abbildung, und warum das biologisch Sinn ergibt.
 
 # Abschluss
 
